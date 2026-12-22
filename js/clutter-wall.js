@@ -268,7 +268,7 @@ export function buildWalls(ctx) {
   const box = (w, h, d, mat, x, y, z, parent, ry = 0, rz = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.rotation.y = ry; m.rotation.z = rz; parent.add(m); return m; };
   const sway = [];
   const pivotAt = (x, y, z, parent = leftG) => { const p = new THREE.Group(); p.position.set(x, y, z); parent.add(p); return p; };
-  const addSway = (pivot, side, inp, speed, phase) => { sway.push({ pivot, side, inp, speed, phase }); };
+  const addSway = (pivot, side, inp, speed, phase) => { pivot.userData.dyn = true; sway.push({ pivot, side, inp, speed, phase }); };
 
   // ---------------- Левая стена: деревянная планка и латунные крючки ----------------
   const rail = box(1.46, 0.15, 0.05, woodDark, -1.435, 2.1, 0.032, leftG); rail.castShadow = true;

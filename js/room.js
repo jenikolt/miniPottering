@@ -733,7 +733,7 @@ export function createRoom(ctx) {
     for (const o of remove) if (o.parent) o.parent.remove(o);
   }
   mergeScope(lampsGroup);
-  mergeScope(clock, [pend, secHand]);
+  mergeScope(clock, [pend, secHand, hourHand, minHand]);
   mergeScope(root, [lampsGroup, clock, atmo.group]);
   // ===== ГАЗ: ПЕРЕКЛЮЧЕНИЕ, МЕРЦАНИЕ, ОБНОВЛЕНИЕ =====
   let gasTarget = ctx.state.gasOn === false ? 0 : 1;
@@ -773,7 +773,11 @@ export function createRoom(ctx) {
     mFrost.emissiveIntensity = 0.14 + 0.42 * k;
     doorGlow.material.opacity = 0.05 + 0.18 * k + 0.015 * Math.sin(t * 1.7);
     winHalo.material.opacity = 0.11 + 0.025 * Math.sin(t * 0.7);
-    secHand.rotation.z = -((t * TAU) / 60) + 0.7;
+    // Стенные часы идут вместе с временем журнала: одна игровая минута = 25 с.
+    const minutes = Number(ctx.state.clockMinutes) || 19 * 60 + 40;
+    hourHand.rotation.z = -((minutes / 60) % 12 / 12) * TAU;
+    minHand.rotation.z = -((minutes % 60) / 60) * TAU;
+    secHand.rotation.z = -(minutes % 1) * TAU;
     pend.rotation.z = Math.sin(t * 2.05 + 0.6) * 0.075;
     if (ctx.state.gasOn === false && gasTarget !== 0) gasTarget = 0;
     else if (ctx.state.gasOn !== false && gasTarget !== 1) gasTarget = 1;

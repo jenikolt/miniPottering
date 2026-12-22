@@ -518,6 +518,7 @@ export function createShelf(ctx) {
   // ===========================================================================
   // 8. Товар дня: тёплый свет, ореол, анимация 0.6 с
   // ===========================================================================
+  feat.userData.dyn = true;
   const glow = lib.glowSprite(0xffc78a, 0.86, 0);
   glow.position.set(0.0, 1.84, -0.16); group.add(glow);
   const glow2 = lib.glowSprite(0xffd6a0, 0.30, 0);

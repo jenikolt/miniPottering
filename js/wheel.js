@@ -322,7 +322,7 @@ export function createWheelStation(ctx) {
   // =========================================================================
   // 2. Маховик (вращается медленнее головки)
   // =========================================================================
-  const fly = new THREE.Group(); fly.name = 'flywheel'; station.add(fly);
+  const fly = new THREE.Group(); fly.name = 'flywheel'; fly.userData.dyn = true; station.add(fly);
   const stoneGeo = latheGeo([[0, -0.064], [0.50, -0.064], [0.552, -0.062], [0.578, -0.046], [0.592, -0.022], [0.592, 0.022], [0.578, 0.046], [0.552, 0.062], [0.50, 0.064], [0, 0.064]], 64);
   const stone = addMesh(fly, stoneGeo, granite, 0, 0.225, 0, { cast: true, name: 'flywheel-stone' }); hit.push(stone);
   hit.push(addCyl(fly, 0.597, 0.597, 0.05, ironD, 0, 0.225, 0, { seg: 64, open: true, recv: false }));
@@ -377,7 +377,7 @@ export function createWheelStation(ctx) {
   // =========================================================================
   // 4. Шпиндель, головка и вращающийся кувшин
   // =========================================================================
-  const fast = new THREE.Group(); fast.name = 'head-spin'; station.add(fast);
+  const fast = new THREE.Group(); fast.name = 'head-spin'; fast.userData.dyn = true; station.add(fast);
   addCyl(fast, 0.028, 0.031, 0.86, iron, 0, 0.48, 0, { seg: 16, recv: false });
   addCyl(fast, 0.037, 0.037, 0.05, brassD, 0, 0.64, 0, { seg: 16, recv: false });
   addCyl(fast, 0.05, 0.066, 0.045, ironD, 0, 0.783, 0, { seg: 18, recv: false });
@@ -387,7 +387,7 @@ export function createWheelStation(ctx) {
   for (let i = 0; i < 4; i += 1) { const a = i / 4 * TAU + 0.6; addCyl(fast, 0.011, 0.011, 0.008, brassD, Math.sin(a) * 0.156, 0.939, Math.cos(a) * 0.156, { seg: 8, recv: false }); }
 
   const POT_Y = 0.946;
-  const potRig = new THREE.Group(); potRig.position.y = POT_Y; fast.add(potRig);
+  const potRig = new THREE.Group(); potRig.userData.live = true; potRig.position.y = POT_Y; fast.add(potRig);
   const potBody = addMesh(potRig, new THREE.BufferGeometry(), potMat, 0, 0, 0, { cast: true, name: 'pot-body' }); hit.push(potBody);
   const handleG = new THREE.Group(); potRig.add(handleG);
   const handleMesh = addMesh(handleG, new THREE.BufferGeometry(), potMat, 0, 0, 0, { cast: true, recv: false }); hit.push(handleMesh);
@@ -416,14 +416,14 @@ export function createWheelStation(ctx) {
   addBox(station, 0.30, 0.07, 0.08, oakD, PIV.x, 0.04, PIV.z, { r: 0.014 });
   addCyl(station, 0.014, 0.014, 0.30, iron, PIV.x, PIV.y, PIV.z, { rz: Math.PI / 2, seg: 10, recv: false });
   for (const sx of [-1, 1]) addBox(station, 0.03, 0.08, 0.10, ironD, PIV.x + sx * 0.085, 0.088, PIV.z, { r: 0.008, bevel: 0.005, recv: false });
-  const pedal = new THREE.Group(); pedal.position.copy(PIV); station.add(pedal);
+  const pedal = new THREE.Group(); pedal.userData.dyn = true; pedal.position.copy(PIV); station.add(pedal);
   hit.push(addBox(pedal, 0.195, 0.034, 0.60, oakWarm, 0, 0, -0.30, { r: 0.03, bevel: 0.01, cast: true }));
   for (const sx of [-1, 1]) addBox(pedal, 0.028, 0.008, 0.52, ironD, sx * 0.066, 0.021, -0.30, { r: 0.01, bevel: 0.003, recv: false });
   addBox(pedal, 0.16, 0.008, 0.16, iron, 0, 0.0205, -0.09, { r: 0.014, bevel: 0.003, recv: false });
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) addCyl(pedal, 0.008, 0.008, 0.008, brass, sx * 0.058, 0.027, -0.09 + sz * 0.058, { seg: 7, recv: false });
   addBox(pedal, 0.030, 0.20, 0.02, ironD, 0, 0.125, -0.55, { r: 0.008, bevel: 0.004, recv: false });
   addMesh(pedal, new THREE.TorusGeometry(0.019, 0.007, 6, 16), iron, 0, 0.228, -0.55, { recv: false });
-  const rod = addMesh(station, new THREE.CylinderGeometry(0.0125, 0.0125, 1, 8), oakWarm, 0, 0, 0, { recv: false });
+  const rod = addMesh(station, new THREE.CylinderGeometry(0.0125, 0.0125, 1, 8), oakWarm, 0, 0, 0, { recv: false }); rod.userData.dyn = true;
   // =========================================================================
   // 6. Табурет мастера с тряпицей
   // =========================================================================
@@ -522,7 +522,7 @@ export function createWheelStation(ctx) {
 
   const drops = [], dropGeo = new THREE.SphereGeometry(1, 7, 5);
   for (let i = 0; i < 14; i += 1) {
-    const m = addMesh(station, dropGeo, dropMat, 0, -5, 0, { recv: false }); m.visible = false;
+    const m = addMesh(station, dropGeo, dropMat, 0, -5, 0, { recv: false }); m.visible = false; m.userData.dyn = true;
     drops.push({ m, life: 0, age: 0, wait: 0.12 + i * 0.065, cycle: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, sz: 1 });
   }
 
@@ -581,7 +581,7 @@ export function createWheelStation(ctx) {
         s.wheelProgress = 0; s.wheelComplete = false; s.potsMade = (Number(s.potsMade) || 0) + 1;
         refreshPot(0);
         potRig.position.set(0, POT_Y, 0); potRig.rotation.z = 0; potRig.scale.setScalar(1); potRig.visible = true;
-        ctx.log('Кувшин снят с круга и отправлен на сушку.', 'good'); ctx.refresh();
+        ctx.log('Кувшин снят с круга и стоит на доске: сырец ждёт обжига.', 'good'); ctx.refresh();
       }
     }
 
@@ -635,7 +635,10 @@ export function createWheelStation(ctx) {
   }
   function doRemove() {
     if (state.wheelRunning || !state.wheelComplete || removeT >= 0) return;
-    removeT = 0; ctx.refresh();
+    removeT = 0;
+    // Готовый кувшин продолжает жить: точная копия перелетает на доску сушки (batch.js).
+    if (typeof ctx.onPotRemoved === 'function') { potRig.updateWorldMatrix(true, false); ctx.onPotRemoved(potRig.matrixWorld); potRig.visible = false; }
+    ctx.refresh();
   }
   function getAction() {
     if (removeT >= 0) return { label: 'Снять горшок', hint: 'Пробел', run: doRemove, disabled: true, busy: true };
@@ -665,7 +668,7 @@ export function createWheelStation(ctx) {
     body: 'Тяжёлый гранитный маховик раскручивается ножной педалью. Мастер центрует комок, поднимает стенку и оставляет на изделии влажные кольца — след пальцев. Запустите круг и подождите восемь секунд: на головке вырастет кувшин, который можно снять на сушку.',
     icon: 'wheel', accent: '#e4a45f', view: 'wheel',
     anchor: new THREE.Vector3(-3.15, 1.62, 0.35),
-    group: station, hit,
+    group: station, hit: [station],
     getStatus, getMeta, getAction,
   });
 
@@ -674,6 +677,14 @@ export function createWheelStation(ctx) {
     for (const t of [clayTex, waterTex, staveTex, spongeTex, aoTex]) t.dispose();
     ctx.scene.remove(station);
   }
+  // Готовая форма для других модулей: тело и ручка одной группой с заданным материалом.
+  function makePot(material) {
+    const g = new THREE.Group(), built = buildPot(1);
+    const curve = new THREE.CatmullRomCurve3(built.hpts.map(([x, y]) => new THREE.Vector3(x, y, 0)));
+    const body = new THREE.Mesh(built.geo, material), handle = new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.0098, 8, false), material);
+    body.castShadow = handle.castShadow = true; body.receiveShadow = true; g.add(body, handle);
+    return g;
+  }
   function debug() { return { flyAngle, fastAngle, flyVel, fastVel, removeT, potBuilt, potProgress: state.wheelProgress }; }
-  return { update, dispose, station, debug };
+  return { update, dispose, station, debug, makePot };
 }

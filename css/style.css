@@ -65,7 +65,8 @@
   --font-mono:'JetBrains Mono','Consolas','SFMono-Regular','Courier New',monospace;
 
   /* Ритм */
-  --topbar-h:76px;
+  --safe-top:env(safe-area-inset-top, 0px);
+  --topbar-h:calc(76px + var(--safe-top));
   --pad-x:40px;
   --radius-card:6px;
   --shadow-card:0 28px 70px -18px rgba(0,0,0,.78), 0 8px 22px rgba(0,0,0,.42);
@@ -1059,8 +1060,10 @@ body.is-help-open #btn-help,
 }
 
 /* При открытом инспекторе/журнале герой притухает — сцена и карточка важнее */
-body.has-inspector #hero{opacity:.38;}
-body.has-journal #hero{opacity:.55;}
+/* Титул живёт только на обзоре: у предметов и при вращении он не перекрывает сцену */
+body.has-inspector #hero,
+body.has-journal #hero,
+body.is-exploring #hero{opacity:0;}
 /* Если курсор или фокус на метке, оказавшейся поверх героя, текст уходит в тень,
    чтобы подпись метки читалась без помех */
 @supports selector(:has(*)){
@@ -2722,7 +2725,7 @@ body.has-journal #shift-card{
 
 /* --- Планшеты --- */
 @media (max-width:900px){
-  :root{--topbar-h:68px; --pad-x:24px;}
+  :root{--topbar-h:calc(68px + var(--safe-top)); --pad-x:24px;}
   #topbar{padding:0 20px; gap:16px;}
   .brand{gap:11px;}
   .brand__mark{width:40px; height:40px;}
@@ -2777,7 +2780,7 @@ body.has-journal #shift-card{
 
 /* --- Крупные телефоны и маленькие планшеты --- */
 @media (max-width:720px){
-  :root{--topbar-h:62px; --pad-x:18px;}
+  :root{--topbar-h:calc(62px + var(--safe-top)); --pad-x:18px;}
   #topbar{padding:0 14px; gap:10px;}
   .brand{gap:10px;}
   .brand__mark{width:36px; height:36px;}
@@ -2868,8 +2871,6 @@ body.has-journal #shift-card{
   .journal__title{font-size:32px;}
   .inspector__lead{font-size:16px;}
   .inspector__body{font-size:14px;}
-  body.has-inspector #hero,
-  body.has-journal #hero{opacity:.12;}
 
   /* Памятка: одноколоночный свиток */
   .modal{padding:10px;}
@@ -2999,7 +3000,7 @@ body.has-journal #shift-card{
 
 /* --- Альбомная ориентация телефонов --- */
 @media (max-height:520px) and (max-width:900px){
-  :root{--topbar-h:56px;}
+  :root{--topbar-h:calc(56px + var(--safe-top));}
   .brand__mark{width:34px; height:34px;}
   .brand__mark svg{width:31px; height:31px;}
   #hero{top:calc(var(--topbar-h) + 10px);}
@@ -3038,6 +3039,43 @@ body.has-journal #shift-card{
 }
 
 
+/* ==========================================================================
+   17. PWA, касания и безопасные зоны
+   ========================================================================== */
+#topbar{
+  padding-top:var(--safe-top) !important;
+  padding-left:max(var(--topbar-pad, 32px), env(safe-area-inset-left, 0px)) !important;
+  padding-right:max(var(--topbar-pad, 32px), env(safe-area-inset-right, 0px)) !important;
+}
+@media (max-width:720px){ :root{--topbar-pad:14px;} }
+@media (max-width:520px){ :root{--topbar-pad:12px;} }
 
+body{-webkit-user-select:none; user-select:none; -webkit-touch-callout:none;}
+.panel, .modal__dialog{-webkit-user-select:text; user-select:text;}
 
+.for-touch, .help__install{display:none;}
+@media (hover:none) and (pointer:coarse){
+  .for-touch{display:inline;}
+  .for-mouse{display:none;}
+  .help__install{display:inline;}
+  .cta__hint{display:none;}
+  /* Невидимое поле касания вокруг мелких элементов: не меньше 44 px */
+  .hotspot::before, .tbtn::before, .panel__close::before{content:''; position:absolute; inset:-10px -4px;}
+  .hotspot::before{inset:-12px;}
+  .tbtn, .panel__close{position:relative;}
+  .modal__close{position:absolute;}
+}
+@media (display-mode:standalone){ .help__install{display:none;} }
 
+@media (max-width:720px){
+  /* Шторка ниже, чтобы над ней был виден сам предмет; кнопка действия всегда под рукой */
+  .panel{max-height:min(54vh, 560px) !important; max-height:min(54dvh, 560px) !important;}
+  .inspector .cta{position:sticky; bottom:0; z-index:2; box-shadow:0 -14px 22px 6px rgba(13,10,8,.94), 0 8px 20px rgba(0,0,0,.4);}
+  .modal{padding-top:calc(10px + var(--safe-top)) !important; padding-bottom:calc(10px + env(safe-area-inset-bottom, 0px)) !important;}
+}
+@media (max-height:520px) and (max-width:950px){
+  #hero{left:max(18px, env(safe-area-inset-left, 0px));}
+  #view-dock{left:max(18px, env(safe-area-inset-left, 0px));}
+  .panel{right:max(12px, env(safe-area-inset-right, 0px)); max-height:calc(100dvh - var(--topbar-h) - 16px) !important; top:calc(var(--topbar-h) + 8px);}
+}
+@media (max-height:520px) and (min-width:721px) and (max-width:950px){ .panel{width:330px;} }

@@ -5,6 +5,12 @@ import * as THREE from 'three';
 import { createRack } from './storage-rack.js';
 import { createShelf } from './storage-shelf.js';
 
+const pluralItems = (n) => {
+  const a = n % 100, b = n % 10;
+  if (a > 10 && a < 20) return 'изделий';
+  return b === 1 ? 'изделие' : (b > 1 && b < 5 ? 'изделия' : 'изделий');
+};
+
 export function createStorage(ctx) {
   const state = ctx.state;
   if (typeof state.rackChecked !== 'boolean') state.rackChecked = false;
@@ -71,7 +77,7 @@ export function createStorage(ctx) {
     hit: shelf.hit,
     getStatus: () => (state.shelfFeatured
       ? { label: 'Товар дня на прилавке', tone: 'good', progress: null }
-      : { label: 'На полке · ' + state.shelfCount + ' изделий', tone: 'idle', progress: null }),
+      : { label: 'На полке · ' + state.shelfCount + ' ' + pluralItems(state.shelfCount), tone: 'idle', progress: null }),
     getMeta: () => [
       ['Полок', '5'],
       ['Изделий', String(state.shelfCount)],

@@ -8,6 +8,22 @@
   <title>Тихий круг — miniPottering</title>
   <meta name="description" content="Тихий круг — интерактивная 3D-миниатюра гончарной мастерской в Зарядье. Москва, вечер 21 октября 1896 года: газовые рожки, гончарный круг, горн, глазурь и кот-смотритель." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0a08'/%3E%3Ccircle cx='32' cy='32' r='26' fill='none' stroke='%23d6a65c' stroke-width='1.6'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23d6a65c' stroke-width='1.2' stroke-dasharray='2 5'/%3E%3Cellipse cx='32' cy='27' rx='12' ry='3.6' fill='none' stroke='%23f0cc86' stroke-width='1.8'/%3E%3Cpath d='M27.5 26c-.4-3 .8-5.6 2.6-7.2h3.8c1.8 1.6 3 4.2 2.6 7.2' fill='none' stroke='%23f0cc86' stroke-width='1.8'/%3E%3Cpath d='M32 31v15M24 46h16M28.5 31.5c0 5-1 9.5-3 14.5M35.5 31.5c0 5 1 9.5 3 14.5' fill='none' stroke='%23f0cc86' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <!-- PWA: в автономный HTML этот блок не попадает (tools/build.mjs) -->
+  <!-- pwa:start -->
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Тихий круг" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <script>
+    if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function (err) { console.warn('Офлайн-режим недоступен:', err); });
+      });
+    }
+  </script>
+  <!-- pwa:end -->
   <link rel="stylesheet" href="./css/fonts.css" />
   <link rel="stylesheet" href="./css/style.css" />
 </head>
@@ -79,6 +95,12 @@
         <path d="M6.8 10V8.2c0-.8.6-1.4 1.4-1.4h1.6c.8 0 1.4.6 1.4 1.4V10"/>
         <path d="M13.2 10V6.3h3.8V10M13.7 6.3V4.8h2.8v1.5"/>
         <path d="M10.4 14.5h3.2" opacity=".6"/>
+      </symbol>
+      <symbol id="icon-tea" viewBox="0 0 24 24">
+        <path d="M8.2 9.2h7.6c1 1.4 1.3 3 .9 4.6-.4 1.5-1.5 2.6-2.9 3.2h-3.6c-1.4-.6-2.5-1.7-2.9-3.2-.4-1.6-.1-3.2.9-4.6Z"/>
+        <path d="M10.4 17v2.2M13.6 17v2.2M7.8 20.2h8.4M9.6 9.2V7.4h4.8v1.8"/>
+        <path d="M7.4 11.2c-1.6-.6-2.8.2-2.8 1.5M16.6 11.2c1.6-.6 2.8.2 2.8 1.5"/>
+        <path d="M10.6 5.2c-.7-.9.6-1.4 0-2.4M13.4 5.2c-.7-.9.6-1.4 0-2.4" opacity=".6"/>
       </symbol>
       <symbol id="icon-star" viewBox="0 0 24 24">
         <path d="M11 3.2c.6 4.2 2.2 5.8 6.6 6.5-4.4.7-6 2.3-6.6 6.6-.6-4.3-2.2-5.9-6.6-6.6 4.4-.7 6-2.3 6.6-6.5Z"/>
@@ -223,7 +245,7 @@
     <p class="hero__eyebrow">Москва · Зарядье · осень 1896</p>
     <h1 id="hero-title" class="hero__title"><span class="hero__title-main">Тихий</span> <em>круг</em></h1>
     <p class="hero__lead">Гончарная мастерская, где из сырой глины рождается свет.</p>
-    <p class="hero__text">Четвёртый час вечера. Пахнет мокрой землёй, олифой и тёплой пылью. Газовые рожки уже зажжены — самое время осмотреться.</p>
+    <p class="hero__text">Восьмой час вечера. Пахнет мокрой землёй, олифой и тёплой пылью. Газовые рожки уже зажжены — самое время осмотреться.</p>
     <p class="hero__hint"><span class="hero__hint-dot" aria-hidden="true"></span>Нажмите на золотую метку или сам предмет</p>
     <svg class="hero__fleuron" viewBox="0 0 248 16" aria-hidden="true" focusable="false">
       <path d="M0 8h84" stroke="currentColor" stroke-width=".8" opacity=".5"/>
@@ -264,7 +286,7 @@
       <span class="dock-btn__row"><span class="dock-btn__icon" aria-hidden="true"><svg class="icon"><use href="#icon-shelf"></use></svg></span><span class="dock-btn__name">Лавка</span></span>
     </button>
   </nav>
-  <p id="controls-hint" class="controls-hint"><span>Тяните — вращение</span><i aria-hidden="true">·</i><span>Колесо — масштаб</span><i aria-hidden="true">·</i><span>Клик — подробнее</span></p>
+  <p id="controls-hint" class="controls-hint"><span>Тяните — вращение</span><i aria-hidden="true">·</i><span class="for-mouse">Колесо — масштаб</span><span class="for-touch">Два пальца — масштаб и сдвиг</span><i aria-hidden="true">·</i><span class="for-mouse">Клик — подробнее</span><span class="for-touch">Касание — подробнее</span></p>
 
   <!-- ======================================================================
        Карточка смены (справа внизу); прячется при открытом инспекторе/журнале
@@ -313,7 +335,7 @@
     </ul>
 
     <footer class="shift__foot">
-      <p class="shift__phrase">За окном — дождь, в мастерской — тепло.</p>
+      <p class="shift__phrase" id="shift-hint">За окном — дождь, в мастерской — тепло.</p>
       <p class="shift__note"><span>Записано в книгу смены</span><i aria-hidden="true"></i><span>Л. 34</span></p>
     </footer>
   </aside>
@@ -421,7 +443,7 @@
             </li>
             <li class="help-ctl">
               <span class="help-ctl__ico" aria-hidden="true"><svg class="icon"><use href="#icon-zoom"></use></svg></span>
-              <span class="help-ctl__text"><strong>Приблизиться</strong><span>Колесо мыши или щипок двумя пальцами</span></span>
+              <span class="help-ctl__text"><strong>Приблизиться</strong><span>Колесо или щипок; сдвиг — правая кнопка или два пальца</span></span>
               <span class="help-ctl__keys"><span class="tag">колесо</span></span>
             </li>
             <li class="help-ctl">
@@ -452,31 +474,31 @@
           </ul>
         </div>
         <div class="help__leaf help__leaf--right">
-          <p class="eyebrow">Пять опытов</p>
+          <p class="eyebrow">Путь кувшина</p>
           <h3 class="help__try-title">Что попробовать</h3>
           <ol class="help__try">
             <li class="help-try">
               <span class="help-try__num" aria-hidden="true">01</span>
-              <span class="help-try__text"><strong>Запустить круг</strong><span>Откройте карточку круга и нажмите «Запустить круг» — глина начнёт подниматься.</span></span>
+              <span class="help-try__text"><strong>Вылепить кувшин</strong><span>Запустите круг, дождитесь формы и снимите её — кувшин встанет на доску партии.</span></span>
             </li>
             <li class="help-try">
               <span class="help-try__num" aria-hidden="true">02</span>
-              <span class="help-try__text"><strong>Разжечь горн и следить за пирометром</strong><span>В карточке печи растопите огонь до жара и не отводите глаз от стрелки.</span></span>
+              <span class="help-try__text"><strong>Обжечь партию</strong><span>Разожгите горн, доведите до 980 °C и погасите. Погасите раньше — кувшины останутся сырыми.</span></span>
             </li>
             <li class="help-try">
               <span class="help-try__num" aria-hidden="true">03</span>
-              <span class="help-try__text"><strong>Размешать глазурь</strong><span>Загляните в бирюзовую ёмкость на столе и проведите по ней деревянной лопаткой.</span></span>
+              <span class="help-try__text"><strong>Покрыть глазурью</strong><span>Размешайте глазурь — обожжённые кувшины на доске получат цвет.</span></span>
             </li>
             <li class="help-try">
               <span class="help-try__num" aria-hidden="true">04</span>
-              <span class="help-try__text"><strong>Взять блок глины</strong><span>На паллете у входа лежат тяжёлые блоки сырой глины — хватит на три горшка.</span></span>
+              <span class="help-try__text"><strong>Поставить самовар</strong><span>Вскипятите воду, налейте чаю. А потом погасите газ — на столике загорится свеча.</span></span>
             </li>
             <li class="help-try">
               <span class="help-try__num" aria-hidden="true">05</span>
               <span class="help-try__text"><strong>Погладить кота</strong><span>Кот-смотритель дремлет в корзине у горна. Он не против, чтобы его разбудили.</span></span>
             </li>
           </ol>
-          <p class="help__note">Всё создано процедурно. Работает без сети и сервера.</p>
+          <p class="help__note">Всё создано процедурно и работает без сети.<span class="help__install"> На iPhone и iPad: «Поделиться» → «На экран „Домой“» — мастерская откроется как приложение.</span></p>
           <button id="help-close" class="cta cta--help" type="button" data-close-help>
             <span class="cta__ico" aria-hidden="true"><svg class="icon"><use href="#icon-arrow"></use></svg></span>
             <span class="cta__label">Вернуться в мастерскую</span>

@@ -20,7 +20,7 @@ export function createClutter(ctx) {
     lead: 'Самый строгий контролёр качества в мастерской.',
     body: 'Рыжий кот спит у тёплого бока горна и одним ухом слышит, как потрескивают дрова. Говорят, он никогда не подходит к бракованной посуде, а лучшие кувшины выбирает сам. Погладьте его — он не против.',
     icon: 'cat', accent: '#e2a05a', view: 'kiln',
-    anchor: cat.anchor, group: cat.group, hit: cat.hit,
+    anchor: cat.anchor, group: cat.group, hit: [cat.group],
     getStatus: () => (ctx.state.catPetted
       ? { label: 'Дремлет, доволен · урчит', tone: 'good', progress: null }
       : { label: 'Спит у горна', tone: 'idle', progress: null }),

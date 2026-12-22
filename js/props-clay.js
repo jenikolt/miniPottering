@@ -83,7 +83,7 @@ export function createClayPallet(ctx, u) {
     const mesh = new THREE.Mesh(blockGeos[idx % 3], clayMats[(idx * 2 + 1) % 3]);
     mesh.position.set(wx, 0.195 + 0.1 + layer * 0.2, wz);
     mesh.rotation.y = yaw; mesh.scale.set(sx, sy, sz);
-    mesh.castShadow = layer >= 2; mesh.receiveShadow = true; mesh.name = 'clay-block-' + idx;
+    mesh.castShadow = layer >= 2; mesh.receiveShadow = true; mesh.name = 'clay-block-' + idx; mesh.userData.dyn = true;
     group.add(mesh); hit.push(mesh);
     const slot = { mesh, layer, base: { x: wx, y: mesh.position.y, z: wz, ry: yaw, sx, sy, sz }, taken: false };
     blockSlots.push(slot); return slot;
@@ -104,7 +104,7 @@ export function createClayPallet(ctx, u) {
   const queue = [leftLayers[3][1], rightSlots[2], leftLayers[3][0]];
 
   // --- влажная мешковина на верхнем заднем блоке -------------------------------
-  const clothGroup = new THREE.Group(); clothGroup.name = 'wet-burlap'; group.add(clothGroup);
+  const clothGroup = new THREE.Group(); clothGroup.name = 'wet-burlap'; clothGroup.userData.dyn = true; group.add(clothGroup);
   {
     const topGeo = u.clothGeo(0.52, 0.39, 14, 10, (x, z) => 0.009 * Math.sin(x * 22 + 0.6) + 0.007 * Math.cos(z * 31 + 1.2) + 0.006 * Math.sin((x + z) * 17) + 0.004 * Math.sin(z * 9));
     const top = new THREE.Mesh(topGeo, clothMat); top.position.set(-5.87, 1.006, 2.50); top.castShadow = true; top.receiveShadow = true; clothGroup.add(top);
@@ -204,6 +204,20 @@ export function createClayPallet(ctx, u) {
   const TAKE_MS = 700, DROP_MS = 600;
   let anim = null;
   let clothDrop = null;
+  let restockStart = null;
+  const isBusy = () => !!anim || restockStart !== null;
+  // Новая партия: три блока опускаются на прежние места, мешковина ложится сверху.
+  function restock() {
+    if (state.clayTaken < 3) return false;
+    if (anim && performance.now() - anim.start >= TAKE_MS) finishTake();
+    if (isBusy()) return false;
+    clothDrop = null; restockStart = performance.now(); state.clayTaken = 0;
+    for (const slot of queue) {
+      const m = slot.mesh, b = slot.base;
+      slot.taken = false; m.visible = true; m.rotation.set(0, b.ry, 0); m.scale.set(b.sx, b.sy, b.sz); delete m.raycast;
+    }
+    return true;
+  }
   function finishTake() {
     if (!anim) return;
     const m = anim.slot.mesh; m.visible = false; m.raycast = () => {}; anim = null;
@@ -220,6 +234,12 @@ export function createClayPallet(ctx, u) {
   }
   function update() {
     const now = performance.now();
+    if (restockStart !== null) {
+      const t = (now - restockStart) / 900;
+      queue.forEach((slot, i) => { slot.mesh.position.set(slot.base.x, slot.base.y + 0.9 * (1 - u.smooth(t * 1.5 - (2 - i) * 0.22)), slot.base.z); });
+      clothGroup.position.y = -0.2 + 0.2 * u.smooth(t * 1.5 - 0.5);
+      if (t >= 1) restockStart = null;
+    }
     if (anim) {
       const k = u.clamp01((now - anim.start) / TAKE_MS); const e = u.smooth(k); const m = anim.slot.mesh, b = anim.slot.base;
       m.position.set(b.x + e * 0.05, b.y + e * 0.46, b.z + e * 0.2);
@@ -236,5 +256,5 @@ export function createClayPallet(ctx, u) {
   }
   function dispose() {}
 
-  return { group, hit, update, take, dispose };
+  return { group, hit, update, take, restock, isBusy, dispose };
 }

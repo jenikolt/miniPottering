@@ -418,7 +418,7 @@ export function createKilnStation(ctx) {
   }
 
   // -------- пламя, ореолы ------------------------------------------------------
-  const flameMats = [0, 1, 2].map((k) => new THREE.MeshBasicMaterial({ map: flameTex[k], transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+  const flameMats = [0, 1, 2].map((k) => new THREE.MeshBasicMaterial({ map: flameTex[k], color: [0xb85424, 0xa85c2c, 0x8a6a48][k], transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
   const flameDefs = [
     [0, 4.64, 1.11, -2.89, 0.74, 1.02, 0.0], [0, 4.40, 0.97, -2.80, 0.40, 0.68, 1.3], [0, 4.90, 0.96, -2.78, 0.40, 0.66, 2.4],
     [1, 4.65, 1.00, -2.665, 0.52, 0.84, 0.7], [1, 4.43, 0.91, -2.60, 0.28, 0.46, 2.0], [1, 4.88, 0.89, -2.585, 0.26, 0.44, 3.1],
@@ -426,13 +426,13 @@ export function createKilnStation(ctx) {
   ];
   const flames = [], flameGeo = new THREE.PlaneGeometry(1, 1);
   for (const [k, x, y, z, w, h, ph] of flameDefs) {
-    const fm = new THREE.Mesh(flameGeo, flameMats[k]); fm.position.set(x, y, z); fm.scale.set(w, h, 1); fm.renderOrder = 6; fm.userData = { x, y, z, w, h, ph }; group.add(fm); flames.push(fm);
+    const fm = new THREE.Mesh(flameGeo, flameMats[k]); fm.position.set(x, y, z); fm.scale.set(w, h, 1); fm.renderOrder = 6; fm.userData = { k, x, y, z, w, h, ph }; group.add(fm); flames.push(fm);
   }
   const halo = lib.glowSprite(0xff6a22, 2.5, 0); halo.position.set(4.64, 1.12, -2.02); group.add(halo);
   const innerHalo = lib.glowSprite(0xff8a3d, 1.5, 0); innerHalo.position.set(4.65, 0.95, -2.7); innerHalo.renderOrder = 5; group.add(innerHalo);
 
   // -------- чугунная дверца ----------------------------------------------------
-  const doorPivot = new THREE.Group(); doorPivot.position.set(PIVOT.x, 0, PIVOT.z); group.add(doorPivot);
+  const doorPivot = new THREE.Group(); doorPivot.userData.dyn = true; doorPivot.position.set(PIVOT.x, 0, PIVOT.z); group.add(doorPivot);
   const doorShape = archShape(1.07, 1.245, 0.555, 0);
   doorShape.holes.push(archShape(1.07, 1.245, 0.60, 0.045));
   const doorRing = put(new THREE.ExtrudeGeometry(doorShape, { depth: 0.05, bevelEnabled: false, curveSegments: 24 }), M.ironDark, 0, 0, 0, true, false, doorPivot);
@@ -486,7 +486,7 @@ export function createKilnStation(ctx) {
   const needleShape = new THREE.Shape();
   needleShape.moveTo(-0.008, -0.05); needleShape.lineTo(-0.014, 0.02); needleShape.lineTo(-0.003, 0.143); needleShape.lineTo(0.003, 0.143); needleShape.lineTo(0.014, 0.02); needleShape.lineTo(0.008, -0.05); needleShape.closePath();
   const needle = new THREE.Mesh(new THREE.ShapeGeometry(needleShape), new THREE.MeshStandardMaterial({ color: 0x2a1c14, roughness: 0.45, metalness: 0.55 }));
-  needle.position.set(PYR.x, PYR.y, -2.185); group.add(needle);
+  needle.userData.dyn = true; needle.position.set(PYR.x, PYR.y, -2.185); group.add(needle);
   const hub = put(new THREE.CylinderGeometry(0.026, 0.026, 0.016, 16), M.brass, PYR.x, PYR.y, -2.176); hub.rotation.x = Math.PI / 2;
   const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.12, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.6, depthWrite: false, side: THREE.DoubleSide });
   const glass = put(new THREE.CircleGeometry(0.178, 40), glassMat, PYR.x, PYR.y, -2.172); glass.renderOrder = 3;
@@ -572,7 +572,8 @@ export function createKilnStation(ctx) {
   let doorOpen = 0, burn = 0, announced = false, tAcc = 0;
   function ignite() {
     state.kilnOn = true;
-    if (state.kilnProgress >= 1) { state.kilnProgress = 0; state.kilnTemp = 24; }
+    // Продолжаем с текущего жара: кривая нагрева обращается, чтобы стрелка пирометра не прыгала.
+    state.kilnProgress = clamp(1 - Math.cbrt(1 - clamp((state.kilnTemp - 24) / 956, 0, 1)), 0, 0.98);
     announced = false;
     ctx.log("Горн разожжён. Пламя лижет кирпичный свод, пирометр оживает.");
     ctx.refresh();
@@ -596,7 +597,7 @@ export function createKilnStation(ctx) {
     lead: "Здесь глина проходит через огонь и становится камнем.",
     body: "Кирпичный горн сложен на известковом растворе и стянут коваными обручами. Мастер ведёт жар до 980 °C и смотрит на стрелку пирометра: недожжённая глазурь тускнеет, пережжённая — трескается. Разожгите горн и проследите, как дверца открывается, а пирометр оживает.",
     icon: "kiln", accent: "#ef8246", view: "kiln", anchor: new THREE.Vector3(4.55, 2.95, -2.35), group,
-    hit: [rearBody, frontWall, plinthHi, plinthLo, archFrame, doorRing, corniceA, corniceB, shoulder, shaft, brickInst],
+    hit: [group],
     getStatus, getMeta, getAction,
   });
 

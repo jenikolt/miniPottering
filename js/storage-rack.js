@@ -562,6 +562,7 @@ export function createRack(ctx) {
     }
     const e = easeInOut(anim.t);
     const flash = Math.sin(Math.PI * Math.max(0, Math.min(1, anim.t * 1.35)));
+    needlePivot.userData.dyn = true;
     needlePivot.rotation.z = THREE.MathUtils.lerp(NEEDLE_WET, NEEDLE_DRY, e);
     for (let i = 0; i < clayMats.upper.length; i += 1) {
       const m = clayMats.upper[i];

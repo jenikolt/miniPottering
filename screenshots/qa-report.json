@@ -1,0 +1,585 @@
+{
+  "startedAt": "2026-12-22T19:39:07.572Z",
+  "browser": "chrome.exe",
+  "checks": [
+    {
+      "name": "miniPottering-standalone.html существует",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "PWA: манифест и иконки",
+      "ok": true,
+      "detail": "{\"display\":\"standalone\",\"icons\":[true,true,true,true],\"scope\":\"http://127.0.0.1:65205/miniPottering/\",\"apple\":true}"
+    },
+    {
+      "name": "standalone запускается: 10 интерактивов",
+      "ok": true,
+      "detail": "{\"ready\":true,\"specs\":10,\"docW\":1440,\"w\":1440}"
+    },
+    {
+      "name": "standalone: нет горизонтального скролла",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "сцена загрузилась по file://",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "10 интерактивов зарегистрированы",
+      "ok": true,
+      "detail": "lamps, wheel, kiln, rack, shelf, clay, glaze, bench, cat, tea"
+    },
+    {
+      "name": "интерактив wheel",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "интерактив kiln",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "интерактив glaze",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "интерактив clay",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "интерактив rack",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "интерактив shelf",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "интерактив lamps",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "интерактив cat",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "интерактив bench",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "интерактив tea",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "9 меток в DOM (bench без метки)",
+      "ok": true,
+      "detail": "9"
+    },
+    {
+      "name": "видимых меток в overview: 9",
+      "ok": true,
+      "detail": "[\"wheel:true\",\"kiln:true\",\"glaze:true\",\"clay:true\",\"rack:true\",\"shelf:true\",\"lamps:true\",\"cat:true\",\"tea:true\"]"
+    },
+    {
+      "name": "нет горизонтального скролла",
+      "ok": true,
+      "detail": "1440 / 1440"
+    },
+    {
+      "name": "кнопки топбара не перекрываются",
+      "ok": true,
+      "detail": "[[\"btn-gas\",974,1116],[\"btn-sound\",1123,1161],[\"btn-markers\",1168,1258],[\"btn-journal\",1265,1363],[\"btn-help\",1370,1408]]"
+    },
+    {
+      "name": "бюджет вызовов отрисовки: < 900",
+      "ok": true,
+      "detail": "825"
+    },
+    {
+      "name": "бюджет геометрии: < 600k треуг.",
+      "ok": true,
+      "detail": "439048"
+    },
+    {
+      "name": "карточка лавки открыта",
+      "ok": true,
+      "detail": "shelfCount=44"
+    },
+    {
+      "name": "партия: два сырых кувшина на доске",
+      "ok": true,
+      "detail": "{\"raw\":2,\"fired\":0,\"glazed\":0,\"inKiln\":0,\"total\":2}"
+    },
+    {
+      "name": "партия: кувшины в горне",
+      "ok": true,
+      "detail": "{\"raw\":2,\"fired\":0,\"glazed\":0,\"inKiln\":2,\"total\":2}"
+    },
+    {
+      "name": "пламя горна видно",
+      "ok": true,
+      "detail": "{\"visible\":9,\"broken\":0}"
+    },
+    {
+      "name": "партия: обжиг закончен",
+      "ok": true,
+      "detail": "{\"raw\":0,\"fired\":2,\"glazed\":0,\"inKiln\":0,\"total\":2}"
+    },
+    {
+      "name": "партия: глазурь нанесена",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "самовар закипел",
+      "ok": true,
+      "detail": "hot"
+    },
+    {
+      "name": "чай налит",
+      "ok": true,
+      "detail": "poured"
+    },
+    {
+      "name": "товар дня показан",
+      "ok": true,
+      "detail": "Вернуть кувшин на полку"
+    },
+    {
+      "name": "чай выпит",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "клавиша G работает в русской раскладке",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "газ выключается кнопкой",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "кувшин возвращён на полку",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "standalone: интерактив работает (круг лепит)",
+      "ok": true,
+      "detail": "0.5914375"
+    },
+    {
+      "name": "газ включается обратно",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "карточка кота открыта",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "клик по метке wheel открывает карточку",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "кот поглажен",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "круг запущен, прогресс ~50%",
+      "ok": true,
+      "detail": "0.5800999999999994"
+    },
+    {
+      "name": "кувшин сформован (8 с)",
+      "ok": true,
+      "detail": "Кувшин готов · круг вращается"
+    },
+    {
+      "name": "действие «Снять горшок»",
+      "ok": true,
+      "detail": "Снять горшок"
+    },
+    {
+      "name": "карточка глины открыта",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "горшок снят, прогресс сброшен",
+      "ok": true,
+      "detail": "potsMade=1"
+    },
+    {
+      "name": "инспектор закрывается",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "карточка горна открыта",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "обжиг идёт: температура растёт",
+      "ok": true,
+      "detail": "833 °C"
+    },
+    {
+      "name": "взяты 3 блока глины; можно привезти новую",
+      "ok": true,
+      "detail": "Привезти новую глину"
+    },
+    {
+      "name": "обжиг дошёл до ~980 °C",
+      "ok": true,
+      "detail": "976 °C"
+    },
+    {
+      "name": "действие «Погасить горн»",
+      "ok": true,
+      "detail": "Погасить горн"
+    },
+    {
+      "name": "новая глина привезена",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "горн погашен и остывает (действие disabled)",
+      "ok": true,
+      "detail": "Печь остывает…"
+    },
+    {
+      "name": "карточка сушки открыта",
+      "ok": true,
+      "detail": "rackCount=36"
+    },
+    {
+      "name": "PWA: запуск без сети",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "PWA: шрифты есть без сети",
+      "ok": true,
+      "detail": "ошибок: 0"
+    },
+    {
+      "name": "сушка проверена; влажность 6%",
+      "ok": true,
+      "detail": "Готово к обжигу · влажность 6%"
+    },
+    {
+      "name": "карточка глазури открыта",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "верстак открыт без метки",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "партия сохраняется после перезагрузки",
+      "ok": true,
+      "detail": "{\"raw\":0,\"fired\":0,\"glazed\":2,\"inKiln\":0,\"total\":2}"
+    },
+    {
+      "name": "глазурь размешана",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "осмотр инструментов завершён",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "журнал открыт; есть записи",
+      "ok": true,
+      "detail": "entries=13"
+    },
+    {
+      "name": "Escape закрывает журнал",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "памятка открыта",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Escape закрывает памятку",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "метки скрываются",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "метки возвращаются",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "звук включается без ошибок",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "звук выключается",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "камера вращается перетаскиванием",
+      "ok": true,
+      "detail": "moved=12.68"
+    },
+    {
+      "name": "свободный вид = custom",
+      "ok": true,
+      "detail": "custom"
+    },
+    {
+      "name": "клик по 3D-предмету открывает карточку (raycast)",
+      "ok": true,
+      "detail": "click kiln @ 836,250; selected=kiln"
+    },
+    {
+      "name": "mobile 390: нет горизонтального скролла",
+      "ok": true,
+      "detail": "{\"w\":390,\"docW\":390,\"docH\":844,\"h\":844}"
+    },
+    {
+      "name": "mobile: инспектор — нижний лист в экране",
+      "ok": true,
+      "detail": "{\"top\":378,\"bottom\":834,\"left\":10,\"right\":380,\"w\":390,\"h\":844}"
+    },
+    {
+      "name": "mobile: памятка открыта",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile: памятка закрывается",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"cls\":\"modal\",\"vis\":\"none\",\"body\":\"is-ready is-exploring\"}"
+    }
+  ],
+  "failures": [],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "requestFailures": [],
+  "externalRequests": [],
+  "data": {
+    "scene": {
+      "meshes": 758,
+      "lights": 16,
+      "casters": 134,
+      "calls": 825,
+      "triangles": 439048,
+      "textures": 145,
+      "geometries": 649,
+      "specs": [
+        {
+          "id": "lamps",
+          "index": "07",
+          "title": "Газовые рожки",
+          "view": "overview",
+          "hotspot": true
+        },
+        {
+          "id": "wheel",
+          "index": "01",
+          "title": "Гончарный круг",
+          "view": "wheel",
+          "hotspot": true
+        },
+        {
+          "id": "kiln",
+          "index": "02",
+          "title": "Печь для обжига",
+          "view": "kiln",
+          "hotspot": true
+        },
+        {
+          "id": "rack",
+          "index": "05",
+          "title": "Стеллаж для сушки",
+          "view": "overview",
+          "hotspot": true
+        },
+        {
+          "id": "shelf",
+          "index": "06",
+          "title": "Стеллаж готовой продукции",
+          "view": "shelves",
+          "hotspot": true
+        },
+        {
+          "id": "clay",
+          "index": "04",
+          "title": "Блоки глины",
+          "view": "overview",
+          "hotspot": true
+        },
+        {
+          "id": "glaze",
+          "index": "03",
+          "title": "Ёмкость с глазурью",
+          "view": "glaze",
+          "hotspot": true
+        },
+        {
+          "id": "bench",
+          "index": "",
+          "title": "Верстак мастера",
+          "view": "glaze",
+          "hotspot": false
+        },
+        {
+          "id": "cat",
+          "index": "08",
+          "title": "Кот Уголёк",
+          "view": "kiln",
+          "hotspot": true
+        },
+        {
+          "id": "tea",
+          "index": "09",
+          "title": "Тульский самовар",
+          "view": "tea",
+          "hotspot": true
+        }
+      ],
+      "hotspotCount": 9,
+      "docW": 1440,
+      "innerW": 1440,
+      "hotspots": [
+        {
+          "id": "wheel",
+          "hidden": false,
+          "x": 376,
+          "y": 499,
+          "w": 171
+        },
+        {
+          "id": "kiln",
+          "hidden": false,
+          "x": 884,
+          "y": 399,
+          "w": 177
+        },
+        {
+          "id": "glaze",
+          "hidden": false,
+          "x": 545,
+          "y": 516,
+          "w": 196
+        },
+        {
+          "id": "clay",
+          "hidden": false,
+          "x": 181,
+          "y": 561,
+          "w": 153
+        },
+        {
+          "id": "rack",
+          "hidden": false,
+          "x": 409,
+          "y": 401,
+          "w": 194
+        },
+        {
+          "id": "shelf",
+          "hidden": false,
+          "x": 907,
+          "y": 483,
+          "w": 248
+        },
+        {
+          "id": "lamps",
+          "hidden": false,
+          "x": 575,
+          "y": 359,
+          "w": 167
+        },
+        {
+          "id": "cat",
+          "hidden": false,
+          "x": 793,
+          "y": 535,
+          "w": 143
+        },
+        {
+          "id": "tea",
+          "hidden": false,
+          "x": 738,
+          "y": 586,
+          "w": 186
+        }
+      ],
+      "topbar": [
+        [
+          "btn-gas",
+          974,
+          1116
+        ],
+        [
+          "btn-sound",
+          1123,
+          1161
+        ],
+        [
+          "btn-markers",
+          1168,
+          1258
+        ],
+        [
+          "btn-journal",
+          1265,
+          1363
+        ],
+        [
+          "btn-help",
+          1370,
+          1408
+        ]
+      ]
+    }
+  },
+  "url": "./index.html",
+  "finishedAt": "2026-12-22T19:40:07.235Z",
+  "summary": {
+    "total": 77,
+    "passed": 77,
+    "failed": 0,
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "requestFailures": 0,
+    "externalRequests": 0
+  }
+}

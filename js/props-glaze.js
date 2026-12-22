@@ -149,7 +149,7 @@ export function createGlazeTable(ctx, u) {
     const eg = g.createRadialGradient(cx, cy, R * 0.74, cx, cy, R); eg.addColorStop(0, 'rgba(8,40,38,0)'); eg.addColorStop(1, 'rgba(8,40,38,0.58)'); g.fillStyle = eg; g.fillRect(0, 0, w, h);
   }, { name: 'glaze-swirl' });
   const liquidMat = new THREE.MeshPhysicalMaterial({ map: swirlTex, roughness: 0.07, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.035, envMapIntensity: 1.65, emissive: 0x0c312d, emissiveIntensity: 0.4 });
-  const liquid = u.disc(pot, liquidMat, LIQ_R, 56, 0, LIQ_Y, 0, { name: 'glaze-surface' }); H(liquid);
+  const liquid = u.disc(pot, liquidMat, LIQ_R, 56, 0, LIQ_Y, 0, { name: 'glaze-surface' }); liquid.userData.dyn = true; H(liquid);
   const liquidBaseRot = 0.6; liquid.rotation.y = liquidBaseRot;
   H(u.torus(pot, lib.makeGlaze(0x1d5650, { roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05 }), 0.298, 0.007, 0, LIQ_Y + 0.001, 0, { rx: Math.PI / 2, rs: 6, ts: 56 }));
   // кольца-рябь
@@ -157,7 +157,7 @@ export function createGlazeTable(ctx, u) {
   const ripples = [];
   for (const delay of [0.04, 0.25, 0.47]) {
     const rm = new THREE.MeshBasicMaterial({ color: 0xb6ebe0, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
-    const mesh = new THREE.Mesh(ringGeo, rm); mesh.position.set(0, LIQ_Y + 0.006, 0); mesh.visible = false; mesh.renderOrder = 3; pot.add(mesh); ripples.push({ mesh, delay, dur: 0.5 });
+    const mesh = new THREE.Mesh(ringGeo, rm); mesh.position.set(0, LIQ_Y + 0.006, 0); mesh.visible = false; mesh.renderOrder = 3; mesh.userData.dyn = true; pot.add(mesh); ripples.push({ mesh, delay, dur: 0.5 });
   }
   // пузырьки
   const bubbleMat = new THREE.MeshPhysicalMaterial({ color: 0xcdf3e9, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity: 0.62, depthWrite: false, envMapIntensity: 1.4, emissive: 0x4e9d8f, emissiveIntensity: 0.22 });
@@ -165,19 +165,19 @@ export function createGlazeTable(ctx, u) {
   for (let i = 0; i < 6; i += 1) {
     const mesh = new THREE.Mesh(u.sphGeo(1, 10, 8), bubbleMat); const ang = rng() * TAU, rad = 0.05 + rng() * 0.19, size = 0.011 + rng() * 0.013;
     mesh.position.set(Math.cos(ang) * rad, LIQ_Y + 0.004, Math.sin(ang) * rad); mesh.scale.setScalar(0.0001); mesh.visible = false; mesh.renderOrder = 4; pot.add(mesh);
-    bubbles.push({ mesh, start: 0.05 + i * 0.13, dur: 0.34, size });
+    mesh.userData.dyn = true; bubbles.push({ mesh, start: 0.05 + i * 0.13, dur: 0.34, size });
   }
   // капли, слетающие с лопатки
   const dropMat = new THREE.MeshPhysicalMaterial({ color: 0x8ed8c9, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, opacity: 0.86, envMapIntensity: 1.3 });
   const drops = [];
   for (let i = 0; i < 4; i += 1) {
     const mesh = new THREE.Mesh(u.sphGeo(1, 8, 6), dropMat); mesh.visible = false; mesh.renderOrder = 4; pot.add(mesh);
-    drops.push({ mesh, start: 0.18 + i * 0.165, dur: 0.26, ax: (rng() - 0.5) * 0.24, az: (rng() - 0.5) * 0.16, size: 0.009 + rng() * 0.006 });
+    mesh.userData.dyn = true; drops.push({ mesh, start: 0.18 + i * 0.165, dur: 0.26, ax: (rng() - 0.5) * 0.24, az: (rng() - 0.5) * 0.16, size: 0.009 + rng() * 0.006 });
   }
 
   // --- деревянная лопатка/весло, воткнутая в глазурь ---------------------------
   const PAD_Z = -0.2, PAD_X = 0.05;
-  const paddle = new THREE.Group(); paddle.position.set(0, 0.72, 0); paddle.rotation.set(PAD_X, 0.2, PAD_Z); pot.add(paddle);
+  const paddle = new THREE.Group(); paddle.userData.dyn = true; paddle.position.set(0, 0.72, 0); paddle.rotation.set(PAD_X, 0.2, PAD_Z); pot.add(paddle);
   {
     const wood = oakLight;
     u.cyl(paddle, wood, 0.015, 0.018, 0.52, 10, 0, 0.14, 0, {});

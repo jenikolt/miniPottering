@@ -34,6 +34,7 @@ export function createAudioEngine() {
   let tickTimer = 0.4;
   let crackleTimer = 0.3;
   let settleTimer = 18;
+  let cricketTimer = 7;
   let applyAcc = 0;
   let suspendTimer = null;
   let lastTargets = { gas: -1, kiln: -1, wheel: -1 };
@@ -85,19 +86,35 @@ export function createAudioEngine() {
     const wheelNoiseGain = ac.createGain(); wheelNoiseGain.gain.value = 0;
     wheelNoiseSrc.connect(wheelBp).connect(wheelNoiseGain).connect(master); wheelNoiseSrc.start(); sources.push(wheelNoiseSrc);
 
-    gains = { roomGain, gasGain, gasHumGain, kilnGain, wheelGain, wheelNoiseGain, wheelOsc, wheelLp };
+    // --- Дождь: ровный шорох и редкий стук по карнизу ---
+    const rainSrc = ac.createBufferSource(); rainSrc.buffer = buffers.white; rainSrc.loop = true; rainSrc.playbackRate.value = 0.83;
+    const rainBp = ac.createBiquadFilter(); rainBp.type = 'bandpass'; rainBp.frequency.value = 1150; rainBp.Q.value = 0.35;
+    const rainGain = ac.createGain(); rainGain.gain.value = 0.013;
+    const swell = ac.createOscillator(); swell.frequency.value = 0.07; const swellGain = ac.createGain(); swellGain.gain.value = 0.004;
+    swell.connect(swellGain).connect(rainGain.gain); swell.start(); sources.push(swell);
+    rainSrc.connect(rainBp).connect(rainGain).connect(master); rainSrc.start(); sources.push(rainSrc);
+
+    // --- Самовар: тихое пение закипающей воды ---
+    const teaSrc = ac.createBufferSource(); teaSrc.buffer = buffers.white; teaSrc.loop = true; teaSrc.playbackRate.value = 1.13;
+    const teaBp = ac.createBiquadFilter(); teaBp.type = 'bandpass'; teaBp.frequency.value = 900; teaBp.Q.value = 5;
+    const teaGain = ac.createGain(); teaGain.gain.value = 0;
+    teaSrc.connect(teaBp).connect(teaGain).connect(master); teaSrc.start(); sources.push(teaSrc);
+
+    gains = { teaGain, teaBp, roomGain, gasGain, gasHumGain, kilnGain, wheelGain, wheelNoiseGain, wheelOsc, wheelLp };
   }
 
-  async function enable() {
+  async function enable(state = { gasOn: true, kilnTemp: 24, wheelRunning: false }) {
     try {
+      // iOS: без этого беззвучный режим телефона глушит Web Audio.
+      if (navigator.audioSession) { try { navigator.audioSession.type = 'playback'; } catch (e) { /* ignore */ } }
       if (suspendTimer) { clearTimeout(suspendTimer); suspendTimer = null; }
       if (!ac) buildGraph();
-      if (ac.state === 'suspended') await ac.resume().catch(() => {});
+      if (ac.state !== 'running') await ac.resume().catch(() => {});
       enabled = true;
       const now = ac.currentTime;
       master.gain.cancelScheduledValues(now);
       master.gain.setTargetAtTime(0.72, now, 0.35);
-      applyTargets({ gasOn: true, kilnTemp: 24, wheelRunning: false }, true);
+      applyTargets(state, true);
       return true;
     } catch (err) {
       console.warn('[audio]', err && err.message ? err.message : err);
@@ -117,6 +134,13 @@ export function createAudioEngine() {
     }, 600);
   }
 
+  // Приложение свёрнуто: звук замолкает, при возврате продолжается.
+  function setPaused(paused) {
+    if (!ac || !enabled) return;
+    const p = paused ? ac.suspend() : ac.resume();
+    if (p && p.catch) p.catch(() => {});
+  }
+
   async function setEnabled(on) {
     if (on) return enable();
     disable();
@@ -125,6 +149,12 @@ export function createAudioEngine() {
 
   function applyTargets(state, force = false) {
     if (!ac || !gains) return;
+    const sing = state.tea === 'heating' ? 1 : (state.tea === 'hot' ? 0.55 : 0);
+    if (force || lastTargets.tea !== sing) {
+      lastTargets.tea = sing;
+      gains.teaGain.gain.setTargetAtTime(0.05 * sing, ac.currentTime, sing ? 1.6 : 0.4);
+      gains.teaBp.frequency.setTargetAtTime(sing ? 2300 : 900, ac.currentTime, 3);
+    }
     const gas = state.gasOn ? 1 : 0;
     const kiln = clamp((state.kilnTemp - 24) / 956, 0, 1);
     const wheel = state.wheelRunning ? 1 : 0;
@@ -181,9 +211,22 @@ export function createAudioEngine() {
   }
 
   // Короткие звуки действий.
+  function ping(freq, gainPeak, decay, delay = 0, type = 'sine') {
+    const t = ac.currentTime + delay, osc = ac.createOscillator(), g = ac.createGain();
+    osc.type = type; osc.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gainPeak, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+    osc.connect(g).connect(master); osc.start(t); osc.stop(t + decay + 0.03);
+  }
+  // Сверчок за печкой: три коротких трели.
+  function cricket() { for (let i = 0; i < 9; i += 1) ping(4150 + (i % 3) * 30, 0.0045, 0.035, Math.floor(i / 3) * 0.32 + (i % 3) * 0.055); }
+
   function sfx(name = 'click') {
     if (!enabled || !ac) return;
     const now = ac.currentTime;
+    if (name === 'pot') { ping(310, 0.05, 0.16, 0, 'triangle'); makeNoiseBurst({ duration: 0.06, gainPeak: 0.03, freq: 520, q: 0.9 }); return; }
+    if (name === 'cup') { ping(2100, 0.02, 0.4); ping(3170, 0.01, 0.28, 0.01); return; }
+    if (name === 'boil') { ping(1480, 0.014, 0.9); ping(1865, 0.01, 1.1, 0.15); return; }
+    if (name === 'pour') { for (let i = 0; i < 16; i += 1) ping(500 + i * 34 + nrand() * 160, 0.016, 0.07, i * 0.085); ping(2100, 0.012, 0.3, 1.45); return; }
     if (name === 'cat') {
       const osc = ac.createOscillator(); osc.type = 'sine'; osc.frequency.value = 47;
       const osc2 = ac.createOscillator(); osc2.type = 'triangle'; osc2.frequency.value = 94;
@@ -234,22 +277,25 @@ export function createAudioEngine() {
     if (!enabled || !ac) return;
     applyAcc += dt;
     if (applyAcc >= 0.12) {
+      const step = applyAcc; // фактический шаг: иначе часы отставали
       applyAcc = 0;
       applyTargets(state);
       // Часы: тихий тик раз в секунду.
-      tickTimer -= 0.12;
+      tickTimer -= step;
       if (tickTimer <= 0) { tickTimer += 1; tick(); }
       // Треск горна.
       const heat = clamp((state.kilnTemp - 24) / 956, 0, 1);
       if (heat > 0.1) {
-        crackleTimer -= 0.12;
+        crackleTimer -= step;
         if (crackleTimer <= 0) {
           crackle(heat);
           crackleTimer = lerp(1.4, 0.12, heat) * (0.45 + nrand() * 0.9);
         }
       }
       // Редкий скрип половиц.
-      settleTimer -= 0.12;
+      cricketTimer -= step;
+      if (cricketTimer <= 0) { cricketTimer = 14 + nrand() * 22; cricket(); }
+      settleTimer -= step;
       if (settleTimer <= 0) {
         settleTimer = 16 + nrand() * 24;
         makeNoiseBurst({ duration: 0.35, gainPeak: 0.018, freq: 210 + nrand() * 120, q: 5.5 });
@@ -265,7 +311,7 @@ export function createAudioEngine() {
   }
 
   return {
-    enable, disable, setEnabled, update, sfx, dispose,
+    enable, disable, setEnabled, setPaused, update, sfx, dispose,
     isEnabled: () => enabled,
     isSupported: () => !!(window.AudioContext || window.webkitAudioContext),
   };

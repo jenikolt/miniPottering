@@ -135,13 +135,13 @@ export function createProps(ctx) {
     group: clay.group, hit: clay.hit,
     getStatus: () => {
       const left = 3 - state.clayTaken;
-      return { label: left > 0 ? 'На паллете · ' + left + ' блока' : 'Паллета пуста — пора замешивать новую партию', tone: left > 0 ? 'idle' : 'good', progress: null };
+      return { label: left > 0 ? 'На паллете · ' + left + (left === 1 ? ' блок' : ' блока') : 'Паллета пуста — пора замешивать новую партию', tone: left > 0 ? 'idle' : 'good', progress: null };
     },
     getMeta: () => [['Глина', 'красная, местная'], ['Блок', 'пуд · 16 кг'], ['Партия', '№ 14 · октябрь']],
     getAction: () => {
       if (state.clayTaken < 3) {
         return {
-          label: 'Взять блок глины', hint: 'Пробел', disabled: false,
+          label: 'Взять блок глины', hint: 'Пробел', disabled: clay.isBusy(),
           run: () => {
             if (!clay.take()) return;
             const left = 3 - state.clayTaken;
@@ -152,7 +152,10 @@ export function createProps(ctx) {
           },
         };
       }
-      return { label: 'Паллета пуста', disabled: true, hint: '', run: () => {} };
+      return {
+        label: 'Привезти новую глину', hint: 'Пробел', disabled: clay.isBusy(),
+        run: () => { if (!clay.restock()) return; ctx.log('Подвезли свежую глину: на паллете снова три блока.', 'good'); ctx.refresh(); },
+      };
     },
   });
 
@@ -202,6 +205,7 @@ export function createProps(ctx) {
     const g = glaze.consumeFinish();
     if (g) {
       state.glazeStirred = true;
+      state.glazeStirs = (Number(state.glazeStirs) || 0) + 1;
       ctx.log(g === 'first'
         ? 'Глазурь перемешана. Осевшие крупицы снова поднялись со дна — можно окунать пробники.'
         : 'Глазурь снова размешана — крупицы поднялись со дна.');

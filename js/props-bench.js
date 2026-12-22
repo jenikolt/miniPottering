@@ -114,13 +114,13 @@ export function createWorkbench(ctx, u) {
   const sway = [];
   function bendPlane(w, h, seg, rad) { const g = new THREE.PlaneGeometry(w, h, seg, 1); const p = g.attributes.position; for (let i = 0; i < p.count; i += 1) { const x = p.getX(i); p.setZ(i, Math.sqrt(Math.max(0.0001, rad * rad - x * x)) - rad + 0.0025); } g.computeVertexNormals(); return g; }
   function brushIn(parent, px, py, pz, rx, rz, len) {
-    const b = new THREE.Group(); b.position.set(px, py, pz); b.rotation.set(rx, 0, rz); b.userData.rx0 = rx; b.userData.rz0 = rz; parent.add(b); sway.push(b);
+    const b = new THREE.Group(); b.userData.dyn = true; b.position.set(px, py, pz); b.rotation.set(rx, 0, rz); b.userData.rx0 = rx; b.userData.rz0 = rz; parent.add(b); sway.push(b);
     u.cyl(b, oakL, 0.005, 0.008, len, 6, 0, len * 0.5 + 0.04, 0, {});
     const tip = new THREE.Mesh(new THREE.ConeGeometry(0.013, 0.062, 8), M.leather); tip.rotation.x = Math.PI; b.add(tip);
     return b;
   }
   function ribIn(parent, px, py, pz, rx, rz, h) {
-    const g = new THREE.Group(); g.position.set(px, py, pz); g.rotation.set(rx, 0, rz); g.userData.rx0 = rx; g.userData.rz0 = rz; parent.add(g); sway.push(g);
+    const g = new THREE.Group(); g.userData.dyn = true; g.position.set(px, py, pz); g.rotation.set(rx, 0, rz); g.userData.rx0 = rx; g.userData.rz0 = rz; parent.add(g); sway.push(g);
     const geo = new THREE.ExtrudeGeometry(u.roundRect(0.052, h, 0.022), { depth: 0.009, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.003, bevelSegments: 1, curveSegments: 3 });
     geo.translate(0, 0, -0.0045); geo.clearGroups(); geo.computeVertexNormals();
     const m = new THREE.Mesh(geo, oakL); m.position.y = h * 0.5 + 0.03; g.add(m); return g;
@@ -180,7 +180,7 @@ export function createWorkbench(ctx, u) {
     const sponge = new THREE.Mesh(spg, new THREE.MeshStandardMaterial({ color: 0xb08c50, roughness: 1, bumpMap: T.bumpPlaster, bumpScale: 0.14 })); sponge.position.set(0.012, 0, 0.008); sponge.rotation.y = 0.25; sg.add(sponge); hit.push(sg.children[0], sponge);
   }
   // --- струна-резак с ручками ---
-  const wire = new THREE.Group(); wire.position.set(-1.74, 0.932, -3.86); wire.rotation.y = -0.05; group.add(wire);
+  const wire = new THREE.Group(); wire.userData.dyn = true; wire.position.set(-1.74, 0.932, -3.86); wire.rotation.y = -0.05; group.add(wire);
   {
     for (const sx of [-1, 1]) {
       const h = u.cyl(wire, oakL, 0.017, 0.019, 0.1, 10, sx * 0.19, 0, 0, { rz: Math.PI / 2 }); hit.push(h);
@@ -189,7 +189,7 @@ export function createWorkbench(ctx, u) {
   }
   const wireY0 = wire.position.y;
   // --- деревянная киянка ---
-  const mallet = new THREE.Group(); mallet.position.set(-1.03, 0.92, -4.18); mallet.rotation.y = 0.04; group.add(mallet);
+  const mallet = new THREE.Group(); mallet.userData.dyn = true; mallet.position.set(-1.03, 0.92, -4.18); mallet.rotation.y = 0.04; group.add(mallet);
   {
     const mh = u.box(mallet, oakD, 0.17, 0.085, 0.09, -0.01, 0.05, 0, { ry: 0.1, cast: true }); H(mh);
     u.rod(mallet, oakL, [0, 0.05, 0.035], [0.085, 0.05, 0.25], 0.014, { seg: 8 });
@@ -277,7 +277,7 @@ export function createWorkbench(ctx, u) {
     g.strokeStyle = '#8c7a56'; g.lineWidth = 5; g.beginPath(); g.moveTo(cx, 510); g.lineTo(cx + 2, 16); g.stroke();
     for (let i = 0; i < 40; i += 1) { g.fillStyle = 'rgba(' + (i % 2 ? '255,248,232' : '96,78,50') + ',0.25)'; g.beginPath(); g.arc(cx + (rng() - 0.5) * 60, 80 + rng() * 380, 1 + rng() * 2.4, 0, TAU); g.fill(); }
   }, { name: 'feather' });
-  const quill = new THREE.Group();
+  const quill = new THREE.Group(); quill.userData.dyn = true;
   {
     const ig = new THREE.Group(); ig.position.set(-0.48, 0.92, -4.085); group.add(ig);
     u.cyl(ig, new THREE.MeshPhysicalMaterial({ color: 0x191613, roughness: 0.22, clearcoat: 0.9, clearcoatRoughness: 0.12 }), 0.036, 0.045, 0.06, 16, 0, 0.03, 0, {});
@@ -291,10 +291,10 @@ export function createWorkbench(ctx, u) {
   const quillBase = { x: quill.rotation.x, z: quill.rotation.z };
 
   // --- кронциркуль ---
-  const dividers = new THREE.Group(); dividers.position.set(-0.43, 0.932, -3.93); dividers.rotation.y = 0.1; group.add(dividers);
+  const dividers = new THREE.Group(); dividers.userData.dyn = true; dividers.position.set(-0.43, 0.932, -3.93); dividers.rotation.y = 0.1; group.add(dividers);
   const divLegs = [];
   for (const s of [-1, 1]) {
-    const lg = new THREE.Group(); lg.rotation.y = s * 0.58; lg.userData.base = s * 0.58; lg.userData.sign = s; dividers.add(lg); divLegs.push(lg);
+    const lg = new THREE.Group(); lg.userData.dyn = true; lg.rotation.y = s * 0.58; lg.userData.base = s * 0.58; lg.userData.sign = s; dividers.add(lg); divLegs.push(lg);
     u.rod(lg, steel, [0, 0, 0], [0.31, 0.003, 0], 0.0042, { seg: 5 });
   }
   u.cyl(dividers, brass, 0.013, 0.016, 0.022, 10, 0, 0, 0, {});

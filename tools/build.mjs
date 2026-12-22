@@ -4,6 +4,7 @@
 import { build } from 'esbuild';
 import { readFile, writeFile, mkdir, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -30,7 +31,9 @@ if (result.errors && result.errors.length) { console.error(result.errors); proce
 const bundle = await read('dist/miniPottering.bundle.js');
 
 // ---- Standalone HTML --------------------------------------------------------
-let index = await read('index.html');
+const sourceHtml = await read('index.html');
+let index = sourceHtml.replace(/^[ \t]*<!-- PWA:[^\n]*\n[ \t]*<!-- pwa:start -->[\s\S]*?<!-- pwa:end -->\r?\n/m, '');
+if (index.includes('pwa:')) throw new Error('Блок PWA не вырезан из автономной сборки');
 
 // 1) Собираем CSS и инлайним шрифты.
 let css = '';
@@ -72,8 +75,21 @@ if (/url\(["']?\.\.\/assets\//.test(index)) throw new Error('Standalone всё �
 const standalonePath = path.join(ROOT, 'miniPottering-standalone.html');
 await writeFile(standalonePath, index, 'utf8');
 
+// ---- Service worker: список файлов и версия кэша по их содержимому ------------
+const fonts = (await readdir(path.join(ROOT, 'assets', 'fonts'))).filter((n) => n.endsWith('.woff2')).sort();
+const assets = [
+  'index.html', 'manifest.webmanifest', 'css/fonts.css', 'css/style.css', 'dist/miniPottering.bundle.js',
+  'assets/icons/apple-touch-icon.png', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png',
+  ...fonts.map((n) => 'assets/fonts/' + n),
+];
+const worker = await read('tools/sw.template.js');
+const hash = createHash('sha256').update(worker);
+for (const file of assets) hash.update(file).update(await readFile(path.join(ROOT, file)));
+const version = hash.digest('hex').slice(0, 16);
+await writeFile(path.join(ROOT, 'sw.js'), "// Собрано tools/build.mjs — не править вручную\nconst VERSION = '" + version + "';\nconst ASSETS = " + JSON.stringify(assets, null, 2) + ';\n' + worker, 'utf8');
+
 const info = {
-  builtAt: new Date().toISOString(),
+  cacheVersion: version,
   bundleBytes: Buffer.byteLength(bundle),
   standaloneBytes: Buffer.byteLength(index),
   indexBytes: Buffer.byteLength(await read('index.html')),
@@ -83,4 +99,5 @@ await writeFile(path.join(ROOT, 'dist', 'build-info.json'), JSON.stringify(info,
 console.log('  dist/miniPottering.bundle.js   ' + kb(info.bundleBytes));
 console.log('  miniPottering-standalone.html  ' + kb(info.standaloneBytes) + '  (один файл, без сети и сервера)');
 console.log('  index.html + css/ + dist/      ' + kb(info.indexBytes) + ' + CSS ' + kb(info.cssBytes));
+console.log('  sw.js                          кэш ' + version + ', файлов: ' + assets.length);
 console.log('Готово. Открывайте index.html или miniPottering-standalone.html двойным щелчком.');

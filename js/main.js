@@ -11,6 +11,10 @@ import { createKilnStation } from './kiln.js';
 import { createStorage } from './storage.js';
 import { createProps } from './props.js';
 import { createClutter } from './clutter.js';
+import { createBatch } from './batch.js';
+import { createTeaCorner } from './tea.js';
+import { createLife } from './life.js';
+import { optimizeScene } from './optimize.js';
 
 const canvas = document.getElementById('scene-canvas');
 
@@ -36,6 +40,10 @@ const state = {
   soundOn: false,
   markersOn: true,
   view: 'overview',
+  glazeStirs: 0,
+  clockMinutes: 19 * 60 + 40,
+  clockText: '19:40',
+  hint: '',
 };
 
 const journal = [];
@@ -68,6 +76,10 @@ let blockedRectsRefresh = 0;
 let shadowsDirty = true;
 let shadowNext = 0;
 let shadowPulseUntil = 0;
+let maxDpr = 1.5;
+let slowTime = 0, slowFrames = 0;
+let contextLost = false;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const specs = new Map();
 const raycaster = new THREE.Raycaster();
 const pointerNdc = new THREE.Vector2();
@@ -111,6 +123,7 @@ const ctx = {
   },
   log(text, tone = 'info') { addLog(text, tone); },
   toast(text, tone = 'info') { if (ui) ui.toast(text, tone); },
+  sfx(name) { if (audio && state.soundOn) audio.sfx(name); },
   focus(x, y, z) { if (rig && typeof rig.setTargetPoint === 'function') rig.setTargetPoint(x, y, z); },
 };
 
@@ -260,6 +273,7 @@ function triggerAction(id) {
     else if (id === 'clay') audio.sfx('clay');
     else if (id === 'lamps') audio.sfx(state.gasOn ? 'gasOn' : 'gasOff');
     else if (id === 'kiln') audio.sfx(state.kilnOn ? 'kilnOn' : 'kilnOff');
+    else if (id === 'tea') audio.sfx(state.tea === 'poured' ? 'pour' : 'cup');
     else audio.sfx('click');
   }
   ui.refreshHud();
@@ -300,7 +314,7 @@ async function toggleSound() {
         ui.toast('Звук недоступен в этом браузере — сцена работает без него.', 'warn');
         state.soundOn = false;
       } else {
-        const ok = await audio.enable();
+        const ok = await audio.enable(state);
         state.soundOn = !!ok;
         ui.refreshHud();
         if (ok) ui.toast('Звук включён: слышно, как дышит газ, потрескивает горн и поёт круг.', 'info');
@@ -351,7 +365,10 @@ function onKeyDown(ev) {
     return;
   }
   if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
-  const k = ev.key.toLowerCase();
+  // Физическая клавиша важнее символа: сочетания работают и в русской раскладке.
+  const code = ev.code || '';
+  const k = /^Key[A-Z]$/.test(code) ? code.slice(3).toLowerCase() : (/^(Digit|Numpad)[0-9]$/.test(code) && !ev.shiftKey ? code.slice(-1) : ev.key.toLowerCase());
+  if (ev.repeat && k.length === 1 && k !== ' ') return;
   if (k === 'g') { ev.preventDefault(); toggleGas(); return; }
   if (k === 'm') { ev.preventDefault(); toggleMarkers(); return; }
   if (k === 's') { ev.preventDefault(); toggleSound(); return; }
@@ -370,14 +387,14 @@ function onKeyDown(ev) {
 // -----------------------------------------------------------------------------
 function onResize() {
   if (!renderer || !camera) return;
-  const w = Math.max(320, window.innerWidth);
-  const h = Math.max(360, window.innerHeight);
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  // Размер берём у самого холста: в iOS-приложении innerHeight бывает меньше экрана.
+  const w = Math.max(1, canvas.clientWidth || window.innerWidth);
+  const h = Math.max(1, canvas.clientHeight || window.innerHeight);
+  const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
   renderer.setPixelRatio(dpr);
   renderer.setSize(w, h, false);
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
-  if (rig && typeof rig.resize === 'function') rig.resize(w / h);
+  if (rig) rig.resize(w / h);
+  if (ui) ui.measureHotspots();
   blockedRectsRefresh = 0;
 }
 
@@ -399,6 +416,23 @@ function refreshBlockedRects() {
   add(qEl('inspector'), 8);
   add(qEl('journal-panel'), 8);
   blockedRects = rects;
+  updateFraming();
+}
+
+// Открытая карточка закрывает часть экрана — сдвигаем кадр в свободную область.
+function updateFraming() {
+  if (!rig) return;
+  const panel = ui.isInspectorOpen() ? qEl('inspector') : (ui.isJournalOpen() ? qEl('journal-panel') : null);
+  const w = window.innerWidth, h = window.innerHeight;
+  if (!panel || !panel.offsetWidth) {
+    // На вертикальном обзоре сверху стоит титул — опускаем комнату в свободную часть.
+    rig.setFraming(0, state.view === 'overview' && h > w * 1.4 ? -0.075 : 0);
+    return;
+  }
+  if (panel.offsetWidth > w * 0.7) {
+    const top = qEl('topbar').offsetHeight, free = h - panel.offsetHeight - 10;
+    rig.setFraming(0, Math.max(0, 0.5 - (top + free) / 2 / h));
+  } else rig.setFraming(Math.min(0.2, (panel.offsetWidth + 24) / 2 / w), 0);
 }
 function qEl(id) { return document.getElementById(id); }
 function isHotspotBlocked(x, y) {
@@ -410,7 +444,7 @@ function isHotspotBlocked(x, y) {
 
 function updateHotspotProjection() {
   if (!ui || !camera || !state.markersOn) return;
-  const w = window.innerWidth, h = window.innerHeight;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
   const positions = new Map();
   camera.updateMatrixWorld();
   for (const spec of specs.values()) {
@@ -437,7 +471,7 @@ function syncFeatureLights() {
 }
 
 function updateWorld(dt) {
-  for (const key of ['env', 'wheel', 'kiln', 'storage', 'props', 'clutter']) {
+  for (const key of ['env', 'wheel', 'kiln', 'storage', 'props', 'clutter', 'batch', 'tea', 'life']) {
     const handle = world[key];
     if (handle && typeof handle.update === 'function') {
       try { handle.update(dt, elapsed, state); } catch (err) {
@@ -447,13 +481,50 @@ function updateWorld(dt) {
   }
 }
 
+function tickClock() {
+  state.clockMinutes = 19 * 60 + 40 + elapsed / 25;
+  state.clockText = formatClock(elapsed);
+  if (world.batch) state.hint = world.batch.hint();
+}
+
+// Если устройство не успевает (телефон, слабая графика), снижаем разрешение ступенями.
+function adaptQuality(rawDt) {
+  if (rawDt > 0.25) return; // вкладка была скрыта
+  slowTime += rawDt; slowFrames += 1;
+  if (slowTime < 2.5) return;
+  const avg = slowTime / slowFrames; slowTime = 0; slowFrames = 0;
+  const current = Math.min(window.devicePixelRatio || 1, maxDpr);
+  if (avg > 0.04 && current > 1) { maxDpr = Math.max(1, current - 0.25); onResize(); }
+}
+
+// Шейдеры зависят от набора включённых ламп. Готовим варианты «горн» и «без газа» заранее,
+// чтобы первый розжиг не подвешивал кадр.
+async function prewarmShaders() {
+  if (!renderer.extensions.has('KHR_parallel_shader_compile')) return;
+  const variants = [
+    (l) => l.visible || l.userData.kiln,
+    (l) => !l.userData.gas && (l.visible || l.userData.candle),
+  ];
+  for (const want of variants) {
+    const before = featureLights.map((l) => l.visible);
+    featureLights.forEach((l) => { l.visible = !!want(l); });
+    let done = null;
+    try { done = renderer.compileAsync(scene, camera); } catch (err) { /* не критично */ }
+    featureLights.forEach((l, i) => { l.visible = before[i]; });
+    if (done) await done.catch(() => {});
+  }
+}
+
 function frame(now) {
   requestAnimationFrame(frame);
-  if (!readyFlag) return;
+  if (!readyFlag || contextLost) return;
   if (!lastTime) lastTime = now;
-  const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+  const rawDt = Math.max(0, (now - lastTime) / 1000);
+  const dt = Math.min(0.05, rawDt);
   lastTime = now;
+  adaptQuality(rawDt);
   elapsed += dt;
+  tickClock();
   frameCount += 1;
 
   if (rig) rig.update(dt);
@@ -484,6 +555,7 @@ function advanceSim(seconds) {
   while (remain > 0.0001) {
     const step = Math.min(0.05, remain);
     elapsed += step;
+    tickClock();
     updateWorld(step);
     syncFeatureLights();
     if (rig) rig.update(step);
@@ -538,8 +610,21 @@ const api = {
 window.__MINIPOTTERING__ = api;
 window.addEventListener('keydown', onKeyDown);
 window.addEventListener('resize', onResize);
+if (window.ResizeObserver && canvas) new ResizeObserver(() => onResize()).observe(canvas);
+// iOS: щипок не должен масштабировать страницу.
+document.addEventListener('gesturestart', (ev) => ev.preventDefault());
+document.addEventListener('visibilitychange', () => { lastTime = 0; if (audio && state.soundOn) audio.setPaused(document.hidden); });
 if (canvas) {
   canvas.addEventListener('pointermove', onCanvasPointerMove);
+  // iOS отбирает графический контекст у свёрнутых приложений — возвращаемся без перезагрузки.
+  canvas.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); contextLost = true; });
+  canvas.addEventListener('webglcontextrestored', () => {
+    contextLost = false; lastTime = 0;
+    if (!scene || !renderer) return;
+    envTarget = makeEnvironmentTarget(renderer);
+    scene.environment = envTarget.texture;
+    shadowsDirty = true;
+  });
   canvas.addEventListener('pointerleave', () => { if (!(rig && rig.isDragging && rig.isDragging())) { canvas.dataset.hover = '0'; canvas.style.cursor = 'grab'; } });
 }
 
@@ -578,6 +663,8 @@ async function boot() {
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
     renderer.setClearColor(0x080706, 1);
+    renderer.debug.checkShaderErrors = false; // синхронная проверка шейдеров стоила ~12 с загрузки
+    maxDpr = Math.min(window.innerWidth, window.innerHeight) < 600 ? 2 : 1.5;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.shadowMap.autoUpdate = false;
@@ -585,7 +672,7 @@ async function boot() {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     renderer.setSize(window.innerWidth, window.innerHeight, false);
 
     scene = new THREE.Scene();
@@ -629,6 +716,9 @@ async function boot() {
 
     await phase(90, 'Будим кота и зажигаем последний рожок…');
     world.clutter = createClutter(ctx);
+    world.batch = createBatch(ctx, world.wheel);
+    world.tea = createTeaCorner(ctx);
+    world.life = createLife(ctx);
 
     await phase(96, 'Проявляем первую сцену…');
 
@@ -638,9 +728,12 @@ async function boot() {
 
     if (!state.shelfCount) state.shelfCount = 42;
     if (!state.rackCount) state.rackCount = 36;
+    const byName = (name) => scene.getObjectByName(name);
+    api.mergedMeshes = optimizeScene(['wheel-station', 'kiln', 'props-clay', 'props-glaze', 'props-bench', 'clutter:cat', 'clutter:walls', 'clutter:props', 'batch-board', 'tea-corner', 'drying-rack', 'shop-shelf'].map(byName));
     rebuildPickTargets();
     featureLights = [];
     scene.traverse((o) => { if (o.isPointLight || o.isSpotLight) featureLights.push(o); });
+    for (const [name, tag] of [['kiln', 'kiln'], ['lamps', 'gas'], ['tea-corner', 'candle']]) byName(name).traverse((o) => { if (o.isLight) o.userData[tag] = true; });
     syncFeatureLights();
     ui.setSpecs(specs);
     ui.refreshHud();
@@ -653,9 +746,15 @@ async function boot() {
     journal.push({ time: '19:40', text: 'Газовые рожки зажжены. Мастерская открыта для осмотра.', tone: 'good' });
 
     onResize();
+    tickClock();
+    updateWorld(0);
+    syncFeatureLights();
     camera.updateMatrixWorld();
     await nextFrame();
+    // Драйвер собирает шейдеры параллельно, экран загрузки при этом не замирает.
+    await Promise.race([renderer.compileAsync(scene, camera), new Promise((r) => setTimeout(r, 20000))]);
     renderer.render(scene, camera);
+    if (rig && !reducedMotion) rig.intro();
     if (rig) rig.update(0.016);
     refreshBlockedRects();
     blockedRectsRefresh = performance.now();
@@ -670,6 +769,7 @@ async function boot() {
     ui.finishLoading();
 
     requestAnimationFrame(frame);
+    setTimeout(() => { prewarmShaders(); }, 1500);
   } catch (err) {
     console.error('[miniPottering] Не удалось запустить сцену:', err);
     api.error = String(err && (err.stack || err.message) || err);

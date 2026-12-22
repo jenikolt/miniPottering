@@ -23,6 +23,7 @@ export function createUI({ state, callbacks = {} }) {
     btnGas: q('btn-gas'), gasLabel: q('gas-label'), btnSound: q('btn-sound'), btnMarkers: q('btn-markers'),
     btnHelp: q('btn-help'), btnJournal: q('btn-journal'),
     hotspotLayer: q('hotspot-layer'), viewDock: q('view-dock'),
+    topTime: document.querySelector('.topbar__time'), shiftTime: document.querySelector('.shift__date'), hint: q('shift-hint'),
     statGas: q('stat-gas'), statKiln: q('stat-kiln'), statWheel: q('stat-wheel'), statShelf: q('stat-shelf'),
     inspector: q('inspector'), inspectorIcon: q('inspector-icon'), inspectorIndex: q('inspector-index'),
     inspectorEyebrow: q('inspector-eyebrow'), inspectorTitle: q('inspector-title'), inspectorLead: q('inspector-lead'),
@@ -79,8 +80,13 @@ export function createUI({ state, callbacks = {} }) {
   // ---------------------------------------------------------------------------
   // HUD, кнопки, метки
   // ---------------------------------------------------------------------------
+  const setText = (node, text) => { if (node && node.textContent !== text) node.textContent = text; };
+
   function refreshHud() {
     if (!el.btnGas) return;
+    const stamp = '21 октября 1896 · ' + (state.clockText || '19:40');
+    setText(el.topTime, stamp); setText(el.shiftTime, stamp);
+    if (state.hint) setText(el.hint, state.hint);
     const gasOn = !!state.gasOn;
     const gasCount = Number(state.gasCount) || 4;
     el.btnGas.setAttribute('aria-pressed', gasOn ? 'true' : 'false');
@@ -108,6 +114,7 @@ export function createUI({ state, callbacks = {} }) {
   }
 
   function setActiveView(name) {
+    body.classList.toggle('is-exploring', name !== 'overview');
     if (!el.viewDock) return;
     el.viewDock.querySelectorAll('.dock-btn').forEach((btn) => {
       const active = btn.dataset.view === name;
@@ -145,7 +152,12 @@ export function createUI({ state, callbacks = {} }) {
     applyHotspotStates();
   }
 
+  // Габариты меток кэшируются: чтение layout в каждом кадре заставляло браузер пересчитывать страницу.
+  const hotspotBox = new WeakMap();
+  function measureHotspots() { for (const btn of hotspotEls.values()) hotspotBox.delete(btn); }
+
   function applyHotspotStates() {
+    measureHotspots();
     const activeId = currentSpec ? currentSpec.id : null;
     for (const [id, btn] of hotspotEls) {
       const active = id === activeId;
@@ -164,17 +176,17 @@ export function createUI({ state, callbacks = {} }) {
       }
       if (btn.hidden) btn.hidden = false;
       const x = p.x, y = p.y;
-      btn.style.left = x.toFixed(1) + 'px';
-      btn.style.top = y.toFixed(1) + 'px';
       // Не даём подписи уехать за край экрана: мягко поджимаем метку внутрь.
-      const b = btn.getBoundingClientRect();
-      if (b.width > 0) {
-        const w = window.innerWidth;
-        let dx = 0;
-        if (b.left < 8) dx = 8 - b.left;
-        else if (b.right > w - 8) dx = (w - 8) - b.right;
-        if (dx) btn.style.left = (x + dx).toFixed(1) + 'px';
+      let box = hotspotBox.get(btn);
+      if (!box) {
+        const b = btn.getBoundingClientRect(), left = parseFloat(btn.style.left) || 0;
+        box = { l: b.left - left, r: b.right - left };
+        if (b.width > 0) hotspotBox.set(btn, box);
       }
+      const w = window.innerWidth;
+      const dx = x + box.l < 8 ? 8 - x - box.l : Math.min(0, w - 8 - x - box.r);
+      btn.style.left = (x + dx).toFixed(1) + 'px';
+      btn.style.top = y.toFixed(1) + 'px';
     }
   }
 
@@ -248,7 +260,7 @@ export function createUI({ state, callbacks = {} }) {
         const label = String(action.label || '');
         if (disabled) icon = 'icon-check';
         else if (/Остановить|Погасить|Вернуть/.test(label)) icon = 'icon-pause';
-        else if (/Снять/.test(label)) icon = 'icon-arrow';
+        else if (/Снять|Налить|Выпить/.test(label)) icon = 'icon-arrow';
         use.setAttribute('href', '#' + icon);
       }
     }
@@ -280,6 +292,7 @@ export function createUI({ state, callbacks = {} }) {
       renderInspectorStatic(spec);
     }
     el.inspector.hidden = false;
+    el.inspector.scrollTop = 0;
     body.classList.add('has-inspector');
     refreshInspector();
     applyHotspotStates();
@@ -473,7 +486,7 @@ export function createUI({ state, callbacks = {} }) {
   return {
     setLoading, finishLoading, failLoading,
     setSpecs, refreshHud, setActiveView,
-    updateHotspots, refreshInspector, openInspector, closeInspector,
+    updateHotspots, measureHotspots, refreshInspector, openInspector, closeInspector,
     openJournal, closeJournal, appendJournal,
     openHelp, closeHelp, toast,
     getSpec: (id) => specMap.get(id),

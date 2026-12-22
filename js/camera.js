@@ -6,16 +6,18 @@ export const VIEW_ORDER = ['overview', 'wheel', 'kiln', 'glaze', 'shelves'];
 
 // Пресеты подобраны под диораму 13.6 × 9.2 и UI-оверлеи. При необходимости правятся здесь.
 export const VIEW_PRESETS = {
-  overview: { target: [0.7, 2.5, -1.0], position: [-1.0, 6.5, 18.2], fov: 33 },
+  // tall — во сколько раз отъезжать и расширять угол на вертикальном экране (телефон).
+  overview: { target: [0.7, 2.5, -1.0], position: [-1.0, 6.5, 18.2], fov: 33, tall: 1.3 },
   wheel:    { target: [-3.4, 1.02, 0.2], position: [-0.85, 3.15, 6.55], fov: 34 },
   kiln:     { target: [4.55, 1.55, -2.9], position: [3.6, 3.0, 5.6], fov: 36 },
   glaze:    { target: [0.45, 1.1, 0.55], position: [2.45, 3.15, 6.25], fov: 34 },
   shelves:  { target: [5.45, 1.85, 0.95], position: [0.65, 3.05, 7.35], fov: 34 },
+  tea:      { target: [2.35, 0.95, 0.75], position: [3.35, 2.15, 5.1], fov: 32 }, // без кнопки в доке
 };
 
 const LIMITS = {
-  radiusMin: 4.2,
-  radiusMax: 23.5,
+  radiusMin: 3.2,
+  radiusMax: 27,
   phiMin: 0.8,
   phiMax: 1.45,
   thetaMin: -0.78,
@@ -41,12 +43,14 @@ export function createCameraRig(camera, dom, opts = {}) {
   const { onTap = null, onViewChange = null, initial = 'overview', onUserOrbit = null } = opts;
   let currentView = null;
   let tween = null;
-  let raf = 0;
   const sph = { radius: 19, theta: 0.14, phi: 1.2 };
   const goal = { radius: 19, theta: 0.14, phi: 1.2 };
   const target = new THREE.Vector3(0, 2.2, -0.8);
   const goalTarget = new THREE.Vector3(0, 2.2, -0.8);
   const pointers = new Map();
+  // Сдвиг кадра (доли экрана): предмет остаётся в свободной части, когда открыта карточка.
+  const frame = { x: 0, y: 0, toX: 0, toY: 0 };
+  let pinchX = 0, pinchY = 0;
   let dragMoved = 0;
   let pinchDist = 0;
   let downTime = 0;
@@ -71,7 +75,9 @@ export function createCameraRig(camera, dom, opts = {}) {
   function setPreset(name, { immediate = false, duration = 1050 } = {}) {
     const preset = VIEW_PRESETS[name] || VIEW_PRESETS.overview;
     const next = toSpherical(preset.target, preset.position);
-    next.fov = preset.fov || 34;
+    const k = 1 + ((preset.tall || 1.16) - 1) * clamp((1.25 - camera.aspect) / 0.75, 0, 1);
+    next.fov = (preset.fov || 34) * k;
+    next.radius *= k;
     next.radius = clamp(next.radius, LIMITS.radiusMin, LIMITS.radiusMax);
     next.phi = clamp(next.phi, LIMITS.phiMin, LIMITS.phiMax);
     next.theta = clamp(next.theta, LIMITS.thetaMin, LIMITS.thetaMax);
@@ -123,13 +129,26 @@ export function createCameraRig(camera, dom, opts = {}) {
     goal.radius = clamp(goal.radius * factor, LIMITS.radiusMin, LIMITS.radiusMax);
   }
 
+  // Сдвиг точки взгляда в плоскости экрана (два пальца или правая кнопка), в пределах комнаты.
+  const _r = new THREE.Vector3(), _u = new THREE.Vector3();
+  function panBy(dx, dy) {
+    stopTweenForUser();
+    const s = 2 * sph.radius * Math.tan((camera.fov * Math.PI) / 360) / Math.max(1, dom.clientHeight);
+    _r.setFromMatrixColumn(camera.matrixWorld, 0); _u.setFromMatrixColumn(camera.matrixWorld, 1);
+    goalTarget.addScaledVector(_r, -dx * s).addScaledVector(_u, dy * s);
+    goalTarget.set(clamp(goalTarget.x, -5.6, 5.6), clamp(goalTarget.y, 0.6, 4), clamp(goalTarget.z, -3.6, 2.6));
+    if (currentView !== null) { currentView = null; if (onViewChange) onViewChange(null); }
+  }
+
   function localPoint(ev) {
     const r = dom.getBoundingClientRect();
     return { x: ev.clientX - r.left, y: ev.clientY - r.top };
   }
 
+  let mousePan = false;
   function onPointerDown(ev) {
-    if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+    if (ev.pointerType === 'mouse' && ev.button !== 0 && ev.button !== 2) return;
+    mousePan = ev.pointerType === 'mouse' && ev.button === 2;
     // Не перехватываем клики, если событие пришло не из canvas.
     const p = localPoint(ev);
     pointers.set(ev.pointerId, p);
@@ -144,12 +163,12 @@ export function createCameraRig(camera, dom, opts = {}) {
     } else if (pointers.size === 2) {
       const arr = Array.from(pointers.values());
       pinchDist = Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y);
+      pinchX = (arr[0].x + arr[1].x) / 2; pinchY = (arr[0].y + arr[1].y) / 2;
       pinchActive = true;
       dragMoved = 99;
     }
   }
 
-  let lastX = 0, lastY = 0;
   function onPointerMove(ev) {
     const p = pointers.get(ev.pointerId);
     if (!p) return;
@@ -159,12 +178,15 @@ export function createCameraRig(camera, dom, opts = {}) {
       const dx = p.x - prev.x;
       const dy = p.y - prev.y;
       dragMoved += Math.abs(dx) + Math.abs(dy);
-      if (dragMoved > 2) orbitBy(dx, dy);
+      if (dragMoved > 4) { if (mousePan) panBy(dx, dy); else orbitBy(dx, dy); }
     } else if (pointers.size === 2) {
       const arr = Array.from(pointers.values());
       const d = Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y);
       if (pinchDist > 0 && d > 0) zoomBy(pinchDist / d);
       pinchDist = d;
+      const cx = (arr[0].x + arr[1].x) / 2, cy = (arr[0].y + arr[1].y) / 2;
+      panBy(cx - pinchX, cy - pinchY);
+      pinchX = cx; pinchY = cy;
     }
   }
 
@@ -179,7 +201,7 @@ export function createCameraRig(camera, dom, opts = {}) {
       dom.style.cursor = dom.dataset.hover === '1' ? 'pointer' : 'grab';
       const elapsed = performance.now() - downTime;
       const dist = Math.hypot(ev.clientX - downX, ev.clientY - downY);
-      if (!cancelled && !pinchActive && dragMoved < 7 && dist < 7 && elapsed < 650) {
+      if (!cancelled && !pinchActive && !mousePan && dragMoved < 7 && dist < 7 && elapsed < 650) {
         if (onTap) onTap(ev.clientX, ev.clientY, ev);
       }
       pinchActive = false;
@@ -227,12 +249,39 @@ export function createCameraRig(camera, dom, opts = {}) {
       sph.phi += (goal.phi - sph.phi) * k;
       target.lerp(goalTarget, k);
     }
+    applyFrame(dt);
     apply();
   }
 
+  function applyFrame(dt) {
+    const k = 1 - Math.exp(-dt * 5);
+    frame.x += (frame.toX - frame.x) * k; frame.y += (frame.toY - frame.y) * k;
+    if (Math.abs(frame.x) + Math.abs(frame.y) < 0.0005 && !frame.toX && !frame.toY) {
+      frame.x = frame.y = 0;
+      if (camera.view && camera.view.enabled) camera.clearViewOffset();
+      return;
+    }
+    const h = 1000, w = h * camera.aspect;
+    camera.setViewOffset(w, h, frame.x * w, frame.y * h, w, h);
+  }
+  function setFraming(x, y) { frame.toX = x; frame.toY = y; }
+
   function resize(aspect) {
-    camera.aspect = aspect;
+    const changed = Math.abs(camera.aspect - aspect) > 0.001 || !resize.done;
+    camera.aspect = aspect; resize.done = true;
+    if (camera.view && camera.view.enabled) camera.clearViewOffset();
     camera.updateProjectionMatrix();
+    // Поворот телефона: пересобираем пресет под новую пропорцию.
+    if (changed && currentView && !tween) setPreset(currentView, { immediate: true });
+  }
+
+  // Вступление: плавный наезд на мастерскую после загрузки.
+  function intro() {
+    setPreset('overview', { immediate: true });
+    const to = { radius: sph.radius, theta: sph.theta, phi: sph.phi, target: target.clone(), fov: camera.fov };
+    sph.radius = to.radius * 1.22; sph.theta = to.theta + 0.3; sph.phi = to.phi - 0.12;
+    tween = { time: 0, duration: 3.2, from: { ...to, radius: sph.radius, theta: sph.theta, phi: sph.phi, target: target.clone() }, to };
+    apply();
   }
 
   function setTargetPoint(x, y, z) {
@@ -261,7 +310,6 @@ export function createCameraRig(camera, dom, opts = {}) {
   }
 
   function dispose() {
-    cancelAnimationFrame(raf);
     dom.removeEventListener('pointerdown', onPointerDown);
     dom.removeEventListener('pointermove', onPointerMove);
     dom.removeEventListener('wheel', onWheel);
@@ -271,7 +319,7 @@ export function createCameraRig(camera, dom, opts = {}) {
   setPreset(initial, { immediate: true });
 
   return {
-    update, resize, setView: setPreset, setTargetPoint, setPose, dispose,
+    update, resize, setView: setPreset, setFraming, intro, setTargetPoint, setPose, dispose,
     getView: () => currentView,
     getSpherical: () => ({ radius: sph.radius, theta: sph.theta, phi: sph.phi }),
     isDragging: () => dragging,

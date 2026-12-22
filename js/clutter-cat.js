@@ -231,7 +231,7 @@ export function buildCat(ctx) {
   const tube = (pts, radius, mat, seg = 12, parent) => { const cv = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(p[0], p[1], p[2]))); const m = new THREE.Mesh(new THREE.TubeGeometry(cv, seg, radius, 6, false), mat); parent.add(m); return m; };
 
   const catRoot = new THREE.Group(); catRoot.position.set(0.012, 0.224, 0.022); catRoot.rotation.y = -0.17; basket.add(catRoot);
-  const breathG = new THREE.Group(); catRoot.add(breathG);
+  const breathG = new THREE.Group(); breathG.userData.dyn = true; catRoot.add(breathG);
   const torso = ball(furBody, 0.205, 0.152, 0.215, 0.02, 0.132, -0.085, breathG, true);
   const chest = ball(furBody, 0.182, 0.148, 0.172, -0.012, 0.135, 0.062, breathG, true);
   const haunch = ball(furBody, 0.116, 0.125, 0.155, 0.158, 0.104, -0.078, breathG, false); haunch.rotation.y = -0.18;
@@ -243,23 +243,23 @@ export function buildCat(ctx) {
   const hindPaw = new THREE.Group(); hindPaw.position.set(0.2, 0.045, 0.062); hindPaw.rotation.y = -0.46; breathG.add(hindPaw);
   ball(furBody, 0.054, 0.04, 0.09, 0, 0, 0, hindPaw); ball(creamMat, 0.046, 0.034, 0.034, 0, 0.0, 0.068, hindPaw);
   // передние лапки
-  const pawL = new THREE.Group(); pawL.position.set(-0.082, 0.052, 0.21); pawL.rotation.y = 0.17; catRoot.add(pawL);
+  const pawL = new THREE.Group(); pawL.userData.dyn = true; pawL.position.set(-0.082, 0.052, 0.21); pawL.rotation.y = 0.17; catRoot.add(pawL);
   ball(furBody, 0.052, 0.04, 0.09, 0, 0, 0, pawL); ball(creamMat, 0.046, 0.035, 0.034, 0, 0.0, 0.07, pawL);
   for (const s of [-1, 1]) tube([[0.015 * s, 0.032, 0.086], [0.016 * s, 0.02, 0.1], [0.013 * s, 0.008, 0.107]], 0.0021, darkFurMat, 5, pawL);
-  const pawR = new THREE.Group(); pawR.position.set(0.086, 0.052, 0.2); pawR.rotation.y = -0.13; catRoot.add(pawR);
+  const pawR = new THREE.Group(); pawR.userData.dyn = true; pawR.position.set(0.086, 0.052, 0.2); pawR.rotation.y = -0.13; catRoot.add(pawR);
   ball(furBody, 0.052, 0.04, 0.09, 0, 0, 0, pawR); ball(creamMat, 0.046, 0.035, 0.034, 0, 0.0, 0.07, pawR);
   for (const s of [-1, 1]) tube([[0.015 * s, 0.032, 0.086], [0.016 * s, 0.02, 0.1], [0.013 * s, 0.008, 0.107]], 0.0021, darkFurMat, 5, pawR);
   hit.push(torso, chest, haunch, pawL.children[0], pawR.children[0]);
 
   // Хвост: обёрнут вокруг тела, тёмный кончик
-  const tailPivot = new THREE.Group(); tailPivot.position.set(0.055, 0.078, -0.268); catRoot.add(tailPivot);
+  const tailPivot = new THREE.Group(); tailPivot.userData.dyn = true; tailPivot.position.set(0.055, 0.078, -0.268); catRoot.add(tailPivot);
   const tailCurve = new THREE.CatmullRomCurve3([[0, 0, 0], [0.14, -0.006, 0.006], [0.24, -0.016, 0.118], [0.26, -0.022, 0.268], [0.215, -0.026, 0.413], [0.11, -0.026, 0.523], [-0.01, -0.024, 0.578], [-0.102, -0.016, 0.572]].map((p) => new THREE.Vector3(p[0], p[1], p[2])), false, 'catmullrom', 0.5);
   const tailMain = new THREE.Mesh(taperedTube(tailCurve, 0, 0.79, 0.048, 0.0425, 34, 10), furTail); tailMain.castShadow = true; tailPivot.add(tailMain); hit.push(tailMain);
   const tailTip = new THREE.Mesh(taperedTube(tailCurve, 0.77, 1.0, 0.0438, 0.035, 12, 10), darkFurMat); tailPivot.add(tailTip);
   const tailEnd = tailCurve.getPoint(1); ball(darkFurMat, 0.0355, 0.0355, 0.0355, tailEnd.x, tailEnd.y, tailEnd.z, tailPivot);
 
   // Голова на шарнире
-  const headPivot = new THREE.Group(); headPivot.position.set(0, 0.208, 0.108); catRoot.add(headPivot);
+  const headPivot = new THREE.Group(); headPivot.userData.dyn = true; headPivot.position.set(0, 0.208, 0.108); catRoot.add(headPivot);
   const skull = ball(furHead, 0.147, 0.128, 0.136, 0, 0.058, 0.072, headPivot, true); hit.push(skull);
   ball(furHead, 0.056, 0.06, 0.052, -0.112, 0.036, 0.106, headPivot); ball(furHead, 0.056, 0.06, 0.052, 0.112, 0.036, 0.106, headPivot); // пухлые бока
   ball(creamMat, 0.058, 0.047, 0.048, -0.081, 0.022, 0.142, headPivot); ball(creamMat, 0.058, 0.047, 0.048, 0.081, 0.022, 0.142, headPivot); // кремовые щёчки
@@ -284,7 +284,7 @@ export function buildCat(ctx) {
   // ушки
   const ears = [];
   for (const s of [-1, 1]) {
-    const ear = new THREE.Group(); ear.position.set(0.088 * s, 0.138, 0.05); ear.rotation.z = -s * 0.27; ear.rotation.x = -0.07; ear.rotation.y = s * 0.2; headPivot.add(ear);
+    const ear = new THREE.Group(); ear.userData.dyn = true; ear.position.set(0.088 * s, 0.138, 0.05); ear.rotation.z = -s * 0.27; ear.rotation.x = -0.07; ear.rotation.y = s * 0.2; headPivot.add(ear);
     const outer = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.152, 18, 1), earFurMat); outer.position.y = 0.068; outer.scale.z = 0.52; outer.castShadow = true; ear.add(outer);
     ball(earFurMat, 0.074, 0.052, 0.044, 0, 0.012, 0.002, ear);
     const inner = new THREE.Mesh(new THREE.ConeGeometry(0.049, 0.086, 14, 1), earPinkMat); inner.position.set(0, 0.052, 0.02); inner.rotation.x = -0.24; inner.scale.z = 0.36; ear.add(inner);
@@ -297,12 +297,13 @@ export function buildCat(ctx) {
     const eg = new THREE.Group(); eg.position.set(0.061 * s, 0.088, 0.193); eg.rotation.y = 0.4 * s; headPivot.add(eg);
     const closed = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.0054, 6, 20, 2.45), lineMat); closed.rotation.z = -Math.PI / 2 - 2.45 / 2; closed.position.set(0, 0.004, 0.005); closed.scale.y = 0.72; eg.add(closed);
     const lash = new THREE.Mesh(new THREE.CylinderGeometry(0.0021, 0.0034, 0.022, 5), lineMat); lash.position.set(0.031 * s, -0.011, 0.005); lash.rotation.z = 1.05 * s; eg.add(lash);
-    const openG = new THREE.Group(); eg.add(openG);
+    const openG = new THREE.Group(); openG.userData.dyn = true; eg.add(openG);
     ball(amberMat, 0.038, 0.036, 0.017, 0, 0.002, 0.004, openG);
     ball(pupilMat, 0.014, 0.03, 0.01, 0, 0.002, 0.016, openG);
     ball(glintMat, 0.0075, 0.0075, 0.006, 0.011, 0.014, 0.022, openG);
     ball(glintMat, 0.0034, 0.0034, 0.003, -0.011, -0.008, 0.023, openG);
     const lid = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.0058, 6, 20, 2.2), lineMat); lid.rotation.z = (Math.PI - 2.2) / 2; lid.position.set(0, 0.004, 0.013); openG.add(lid);
+    closed.userData.dyn = lash.userData.dyn = true;
     eyes.push({ closed, lash, openG, side: s });
   }
   // ошейник с бубенцом
