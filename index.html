@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0a08" />
+  <meta name="color-scheme" content="dark" />
+  <title>Тихий круг — miniPottering</title>
+  <meta name="description" content="Тихий круг — интерактивная 3D-миниатюра гончарной мастерской в Зарядье. Москва, вечер 21 октября 1896 года: газовые рожки, гончарный круг, горн, глазурь и кот-смотритель." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0a08'/%3E%3Ccircle cx='32' cy='32' r='26' fill='none' stroke='%23d6a65c' stroke-width='1.6'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23d6a65c' stroke-width='1.2' stroke-dasharray='2 5'/%3E%3Cellipse cx='32' cy='27' rx='12' ry='3.6' fill='none' stroke='%23f0cc86' stroke-width='1.8'/%3E%3Cpath d='M27.5 26c-.4-3 .8-5.6 2.6-7.2h3.8c1.8 1.6 3 4.2 2.6 7.2' fill='none' stroke='%23f0cc86' stroke-width='1.8'/%3E%3Cpath d='M32 31v15M24 46h16M28.5 31.5c0 5-1 9.5-3 14.5M35.5 31.5c0 5 1 9.5 3 14.5' fill='none' stroke='%23f0cc86' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./css/fonts.css" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <!-- ======================================================================
+       SVG-спрайт: линейные иконки, штрих наследует currentColor (stroke 1.5).
+       Подключаются через <svg class="icon"> и <use> со ссылкой на нужный символ.
+       ====================================================================== -->
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <!-- Предметы и виды -->
+      <symbol id="icon-wheel" viewBox="0 0 24 24">
+        <ellipse cx="12" cy="9" rx="7.2" ry="2.3"/>
+        <path d="M9.4 8.5c-.3-1.9.4-3.6 1.6-4.6h2c1.2 1 1.9 2.7 1.6 4.6"/>
+        <path d="M10.1 11.3 8.8 19.6h6.4l-1.3-8.3"/>
+        <path d="M6.2 19.9h11.6"/>
+        <path d="M2.6 9.1c-.6 1.8-.6 3.8 0 5.6M21.4 9.1c.6 1.8.6 3.8 0 5.6" opacity=".55"/>
+      </symbol>
+      <symbol id="icon-kiln" viewBox="0 0 24 24">
+        <path d="M4.8 20.4V11a7.2 7.2 0 0 1 14.4 0v9.4"/>
+        <path d="M3.2 20.4h17.6"/>
+        <path d="M9 20.4v-5.2a3 3 0 0 1 6 0v5.2"/>
+        <path d="M12 18.6c-1.1-.5-1.5-1.4-1.2-2.5.8.3 1.3.9 1.4 1.6.2-.6.3-1.2.2-1.9 1.1.8 1.6 2 .9 2.8"/>
+        <path d="M15.4 7.4V2.3h2.8v5.1"/>
+        <path d="M4.8 12.6h2.4M16.8 12.6h2.4M4.8 16.2h2M17.2 16.2h2" opacity=".55"/>
+      </symbol>
+      <symbol id="icon-glaze" viewBox="0 0 24 24">
+        <path d="M4.6 10.1h14.8l-1.5 7.7a2.4 2.4 0 0 1-2.4 2H8.5a2.4 2.4 0 0 1-2.4-2L4.6 10.1Z"/>
+        <ellipse cx="12" cy="10.1" rx="7.4" ry="2.1" opacity=".7"/>
+        <path d="M8.6 14.5c1.3-1 3.1-.9 4.3 0 1 .8 2.4 1 3.7.2"/>
+        <path d="M15.8 5.6c.1-.9.8-1.4 1.4-2.2M18.7 7.4c.1-.5.4-.9.8-1.3" opacity=".6"/>
+      </symbol>
+      <symbol id="icon-rack" viewBox="0 0 24 24">
+        <path d="M4.6 3.4v17.2M19.4 3.4v17.2"/>
+        <path d="M4.6 8.4h14.8M4.6 13.8h14.8M4.6 19.4h14.8"/>
+        <path d="M7.4 8.1c0-1.7.8-2.7 1.8-2.7s1.8 1 1.8 2.7"/>
+        <path d="M13.2 13.5c0-1.6.8-2.7 1.8-2.7s1.8 1.1 1.8 2.7"/>
+        <path d="M8.2 19c0-1.5.7-2.5 1.6-2.5s1.6 1 1.6 2.5"/>
+      </symbol>
+      <symbol id="icon-shelf" viewBox="0 0 24 24">
+        <rect x="4.4" y="3.4" width="15.2" height="17.2" rx="1.3"/>
+        <path d="M4.4 9.4h15.2M4.4 15h15.2"/>
+        <path d="M7.2 9.1c0-1.8.8-3 1.9-3s1.9 1.2 1.9 3"/>
+        <path d="M13.6 14.7c0-1.6.7-2.7 1.7-2.7s1.7 1.1 1.7 2.7M15.3 12v-1.4"/>
+        <path d="M7.4 20.3c.1-1.7.9-2.9 2.1-2.9s2 1.2 2.1 2.9"/>
+      </symbol>
+      <symbol id="icon-clay" viewBox="0 0 24 24">
+        <rect x="4" y="12.8" width="16" height="7.2" rx="1.5"/>
+        <rect x="7" y="7" width="10.4" height="5.8" rx="1.4"/>
+        <path d="M8.4 9.9h7.6M7.4 16.4h9.2" opacity=".5"/>
+      </symbol>
+      <symbol id="icon-lamp" viewBox="0 0 24 24">
+        <path d="M12 3.1c1.9 1.8 2.7 3.5 2.1 5.4-.3 1-1.1 1.7-2.1 1.7s-1.8-.7-2.1-1.7c-.6-1.9.2-3.6 2.1-5.4Z"/>
+        <path d="M9.4 10.7h5.2l1 2.4H8.4l1-2.4Z"/>
+        <path d="M12 13.1v6.3M7.6 19.4h8.8M9.4 17.2h5.2"/>
+        <path d="M4.9 8.6 3.2 7.6M19.1 8.6l1.7-1" opacity=".55"/>
+      </symbol>
+      <symbol id="icon-cat" viewBox="0 0 24 24">
+        <path d="M9.1 6.8 8.3 3.4l3 1.7M14.9 6.8l.8-3.4-3 1.7"/>
+        <circle cx="12" cy="9.2" r="3.3"/>
+        <path d="M9.3 11.5c-2 1.6-2.7 4.4-2.5 7 .1 1.3 1 2.1 2.5 2.1h5.4c1.5 0 2.4-.8 2.5-2.1.2-2.6-.5-5.4-2.5-7"/>
+        <path d="M17.2 20.6c2.3.1 3.3-1.4 2.8-3.5-.3-1.3-1-2.2-2-2.7"/>
+        <path d="M10.7 9.1h.01M13.3 9.1h.01"/>
+        <path d="M11.2 11.1c.5.4 1.1.4 1.6 0" opacity=".65"/>
+      </symbol>
+      <symbol id="icon-bench" viewBox="0 0 24 24">
+        <path d="M3.4 10h17.2v2.6H3.4z"/>
+        <path d="M5.4 12.6v7.6M18.6 12.6v7.6M5.4 16.4h13.2"/>
+        <path d="M6.8 10V8.2c0-.8.6-1.4 1.4-1.4h1.6c.8 0 1.4.6 1.4 1.4V10"/>
+        <path d="M13.2 10V6.3h3.8V10M13.7 6.3V4.8h2.8v1.5"/>
+        <path d="M10.4 14.5h3.2" opacity=".6"/>
+      </symbol>
+      <symbol id="icon-star" viewBox="0 0 24 24">
+        <path d="M11 3.2c.6 4.2 2.2 5.8 6.6 6.5-4.4.7-6 2.3-6.6 6.6-.6-4.3-2.2-5.9-6.6-6.6 4.4-.7 6-2.3 6.6-6.5Z"/>
+        <path d="M18.2 14.6c.2 1.5.8 2.1 2.3 2.4-1.5.2-2.1.8-2.3 2.4-.3-1.6-.9-2.2-2.4-2.4 1.5-.3 2.1-.9 2.4-2.4Z"/>
+      </symbol>
+      <symbol id="icon-flame" viewBox="0 0 24 24">
+        <path d="M12 21c3.4 0 5.9-2.5 5.9-5.6 0-2.5-1.5-4.3-3-5.9-.9-.9-1.7-1.9-2.1-3.1-.2-.7-.3-1.5-.3-2.2-2.6 1.8-4.6 4.7-4.6 7.8 0 1 .2 1.9.6 2.7-.8-.3-1.4-.9-1.8-1.6-.4.9-.7 1.9-.7 2.9C6.1 18.6 8.6 21 12 21Z"/>
+        <path d="M12 20.8c-1.8 0-3.1-1.4-3.1-3.2 0-1.6 1-2.9 2.1-3.9.5-.5.9-1 1.1-1.7 1.6 1.1 3.1 3 3.1 5.3 0 1.9-1.4 3.5-3.2 3.5Z" opacity=".65"/>
+      </symbol>
+      <symbol id="icon-gas" viewBox="0 0 24 24">
+        <path d="M6.8 20.4h10.4M8.6 20.4v-3.2h6.8v3.2"/>
+        <path d="M9.8 17.2v-2.5M14.2 17.2v-2.5"/>
+        <path d="M12 14.7c2.3 0 3.8-1.6 3.8-3.7 0-1.9-1.2-3.1-2.2-4.2-.5-.5-.8-1-1-1.6-.2-.5-.3-1.1-.3-1.6-2.1 1.4-3.9 3.8-3.9 6.3 0 2.6 1.5 4.8 3.6 4.8Z"/>
+        <path d="M12 13.3c-1.1-.5-1.4-1.5-1-2.6.7.3 1.1.8 1.2 1.4.2-.5.3-1 .2-1.6 1 .7 1.4 1.8.8 2.6" opacity=".65"/>
+      </symbol>
+      <!-- Управление -->
+      <symbol id="icon-sound-on" viewBox="0 0 24 24">
+        <path d="M4 9.6h3.3L11.8 5.5v13l-4.5-4.1H4z"/>
+        <path d="M15.1 9.2a4 4 0 0 1 0 5.6M17.7 6.6a7.7 7.7 0 0 1 0 10.8"/>
+      </symbol>
+      <symbol id="icon-sound-off" viewBox="0 0 24 24">
+        <path d="M4 9.6h3.3L11.8 5.5v13l-4.5-4.1H4z"/>
+        <path d="m15.4 9.4 5 5.2M20.4 9.4l-5 5.2"/>
+      </symbol>
+      <symbol id="icon-markers" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="2.4"/>
+        <circle cx="12" cy="12" r="5.8"/>
+        <path d="M12 2.4v2.2M12 19.4v2.2M2.4 12h2.2M19.4 12h2.2"/>
+      </symbol>
+      <symbol id="icon-help" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.6"/>
+        <path d="M9.4 9.5a2.7 2.7 0 0 1 5.3.6c0 1.9-2.7 2.2-2.7 4"/>
+        <path d="M12 17.1h.01"/>
+      </symbol>
+      <symbol id="icon-journal" viewBox="0 0 24 24">
+        <path d="M12 6.4C10.2 5 7.6 4.6 4 5v13c3.6-.4 6.2 0 8 1.4 1.8-1.4 4.4-1.8 8-1.4V5c-3.6-.4-6.2 0-8 1.4Z"/>
+        <path d="M12 6.4v13"/>
+        <path d="M6.9 8.8c1 .1 1.9.3 2.7.6M6.9 12c1 .1 1.9.3 2.7.6M14.4 9.4c.8-.3 1.7-.5 2.7-.6M14.4 12.6c.8-.3 1.7-.5 2.7-.6" opacity=".7"/>
+      </symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4.5 12h14.5M13 6l6 6-6 6"/></symbol>
+      <symbol id="icon-play" viewBox="0 0 24 24"><path d="M7.6 4.9 18.8 12 7.6 19.1V4.9Z"/></symbol>
+      <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M8.6 5v14M15.4 5v14"/></symbol>
+      <symbol id="icon-overview" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.6"/>
+        <path d="m15.9 8.1-2.2 5.6-5.6 2.2 2.2-5.6z"/>
+        <path d="M12 1.9v1.5M12 20.6v1.5M1.9 12h1.5M20.6 12h1.5" opacity=".5"/>
+      </symbol>
+      <!-- Пиктограммы для памятки и подсказок -->
+      <symbol id="icon-drag" viewBox="0 0 24 24">
+        <path d="M4.8 12a7.2 7.2 0 0 1 12.3-5.1l2.2 2.2"/>
+        <path d="M19.4 4.6v4.6h-4.6"/>
+        <path d="M19.2 12a7.2 7.2 0 0 1-12.3 5.1l-2.2-2.2"/>
+        <path d="M4.6 19.4v-4.6h4.6"/>
+        <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="icon-zoom" viewBox="0 0 24 24">
+        <circle cx="10.8" cy="10.8" r="6.6"/>
+        <path d="m15.6 15.6 4.8 4.8M10.8 8v5.6M8 10.8h5.6"/>
+      </symbol>
+      <symbol id="icon-pointer" viewBox="0 0 24 24">
+        <path d="M6.2 3.8 18.6 11l-5.6 1.7-2.3 5.6L6.2 3.8Z"/>
+        <path d="m16.9 16.3 3.4 3.4"/>
+      </symbol>
+      <symbol id="icon-key" viewBox="0 0 24 24">
+        <rect x="3.2" y="6.6" width="17.6" height="10.8" rx="2.2"/>
+        <path d="M7 10.2h.01M10.4 10.2h.01M13.8 10.2h.01M17.2 10.2h.01M8 14h8"/>
+      </symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12.6 4.5 4.4L19 7.4"/></symbol>
+      <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M19.6 14.8A8.2 8.2 0 0 1 9.2 4.4a8.2 8.2 0 1 0 10.4 10.4Z"/></symbol>
+      <symbol id="icon-spark" viewBox="0 0 24 24"><path d="M12 3.8c.6 4.2 2.1 5.8 6.2 6.2-4.1.4-5.6 2-6.2 6.2-.6-4.2-2.1-5.8-6.2-6.2 4.1-.4 5.6-2 6.2-6.2ZM18.2 15.4c.2 1.3.7 1.8 2 2-1.3.2-1.8.7-2 2-.2-1.3-.7-1.8-2-2 1.3-.2 1.8-.7 2-2Z"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- Сцена -->
+  <canvas id="scene-canvas" aria-label="Трёхмерная миниатюра гончарной мастерской «Тихий круг»: гончарный круг, горн, стеллажи с посудой, стол с глазурью и кот у печи"></canvas>
+
+  <!-- Атмосферные слои поверх сцены, под интерфейсом -->
+  <div class="atmosphere atmosphere--top" aria-hidden="true"></div>
+  <div class="atmosphere atmosphere--bottom" aria-hidden="true"></div>
+  <div class="atmosphere atmosphere--vignette" aria-hidden="true"></div>
+  <div class="atmosphere atmosphere--grain" aria-hidden="true"></div>
+
+  <!-- ======================================================================
+       Верхняя панель
+       ====================================================================== -->
+  <header id="topbar" class="topbar" role="banner">
+    <a class="brand" href="#hero" aria-label="miniPottering — гончарная мастерская «Тихий круг», к началу осмотра">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" focusable="false">
+          <circle cx="24" cy="24" r="22.4" fill="none" stroke="currentColor" stroke-width=".7" opacity=".45"/>
+          <g class="brand__orbit">
+            <circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width=".8" stroke-dasharray="1 3.8" opacity=".8"/>
+            <circle cx="43" cy="24" r="1.1" fill="currentColor" stroke="none"/>
+          </g>
+          <ellipse cx="24" cy="21" rx="9.4" ry="2.9" fill="none" stroke="currentColor" stroke-width="1"/>
+          <path d="M20.4 20.7c-1.8-1.3-2.3-3.4-1-4.9.5-.6.8-1.3.9-2.2M27.6 20.7c1.8-1.3 2.3-3.4 1-4.9-.5-.6-.8-1.3-.9-2.2" fill="none" stroke="currentColor" stroke-width="1"/>
+          <ellipse cx="24" cy="13.4" rx="3.3" ry="1.1" fill="none" stroke="currentColor" stroke-width="1"/>
+          <path d="M21.4 23.6 19.9 33h8.2l-1.5-9.4M18.2 33.1h11.6M19.4 36.4c3.1 1.2 6.1 1.2 9.2 0" fill="none" stroke="currentColor" stroke-width=".95" stroke-linecap="round"/>
+          <path d="M11.4 23.9c-.9 2-.9 4.2 0 6.2M36.6 23.9c.9 2 .9 4.2 0 6.2" fill="none" stroke="currentColor" stroke-width=".8" opacity=".5" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="brand__text">
+        <span class="brand__word"><em>mini</em>Pottering</span>
+        <span class="brand__sub">Гончарная мастерская · осн. 1878</span>
+      </span>
+    </a>
+
+    <div class="topbar__center" aria-label="Место и время действия">
+      <span class="topbar__city">Москва · Зарядье</span>
+      <span class="topbar__time">21 октября 1896 · 19:40</span>
+    </div>
+
+    <div class="topbar__actions" role="group" aria-label="Управление мастерской">
+      <button id="btn-gas" class="tbtn tbtn--gas" type="button" aria-pressed="true" aria-label="Газовые рожки: переключить освещение" title="Газовые рожки (G)">
+        <span class="tbtn__ico" aria-hidden="true"><svg class="icon"><use href="#icon-gas"></use></svg></span>
+        <span class="led" aria-hidden="true"></span>
+        <span id="gas-label" class="tbtn__label">Газ · 4 рожка</span>
+      </button>
+      <button id="btn-sound" class="tbtn tbtn--sq" type="button" aria-pressed="false" aria-label="Звук мастерской: включить" title="Звук мастерской (S)">
+        <svg class="icon icon--sound-on" aria-hidden="true"><use href="#icon-sound-on"></use></svg>
+        <svg class="icon icon--sound-off" aria-hidden="true"><use href="#icon-sound-off"></use></svg>
+      </button>
+      <button id="btn-markers" class="tbtn tbtn--chip" type="button" aria-pressed="true" aria-label="Золотые метки на предметах: показать или скрыть" title="Метки (M)">
+        <svg class="icon" aria-hidden="true"><use href="#icon-markers"></use></svg>
+        <span class="tbtn__label tbtn__label--chip">Метки</span>
+      </button>
+      <button id="btn-journal" class="tbtn tbtn--chip" type="button" aria-label="Открыть журнал смены" title="Журнал смены (J)" aria-haspopup="dialog" aria-controls="journal-panel">
+        <svg class="icon" aria-hidden="true"><use href="#icon-journal"></use></svg>
+        <span class="tbtn__label tbtn__label--chip">Журнал</span>
+      </button>
+      <button id="btn-help" class="tbtn tbtn--round" type="button" aria-label="Как осмотреть мастерскую — открыть памятку" title="Памятка гостю (?)" aria-haspopup="dialog" aria-controls="help-modal">
+        <span class="tbtn__q" aria-hidden="true">?</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       Титульный блок (левый верх)
+       ====================================================================== -->
+  <section id="hero" class="hero" aria-labelledby="hero-title">
+    <p class="hero__eyebrow">Москва · Зарядье · осень 1896</p>
+    <h1 id="hero-title" class="hero__title"><span class="hero__title-main">Тихий</span> <em>круг</em></h1>
+    <p class="hero__lead">Гончарная мастерская, где из сырой глины рождается свет.</p>
+    <p class="hero__text">Четвёртый час вечера. Пахнет мокрой землёй, олифой и тёплой пылью. Газовые рожки уже зажжены — самое время осмотреться.</p>
+    <p class="hero__hint"><span class="hero__hint-dot" aria-hidden="true"></span>Нажмите на золотую метку или сам предмет</p>
+    <svg class="hero__fleuron" viewBox="0 0 248 16" aria-hidden="true" focusable="false">
+      <path d="M0 8h84" stroke="currentColor" stroke-width=".8" opacity=".5"/>
+      <path d="M164 8h84" stroke="currentColor" stroke-width=".8" opacity=".5"/>
+      <path d="M92 8h6M150 8h6" stroke="currentColor" stroke-width=".8" opacity=".6"/>
+      <circle cx="104" cy="8" r="1.5" fill="currentColor" opacity=".7"/>
+      <circle cx="144" cy="8" r="1.5" fill="currentColor" opacity=".7"/>
+      <path d="M124 1.4 130.6 8l-6.6 6.6L117.4 8 124 1.4Z" fill="none" stroke="currentColor" stroke-width=".9"/>
+      <path d="M124 4.8 127.2 8l-3.2 3.2L120.8 8 124 4.8Z" fill="currentColor" opacity=".85"/>
+    </svg>
+  </section>
+
+  <!-- Сюда JS проецирует метки предметов (.hotspot) -->
+  <div id="hotspot-layer" role="group" aria-label="Метки предметов мастерской"></div>
+
+  <!-- ======================================================================
+       Нижний док видов + подсказка
+       ====================================================================== -->
+  <nav id="view-dock" class="dock" aria-label="Ракурсы мастерской">
+    <button class="dock-btn is-active" type="button" data-view="overview" title="Обзор (1)">
+      <span class="dock-btn__num">01</span>
+      <span class="dock-btn__row"><span class="dock-btn__icon" aria-hidden="true"><svg class="icon"><use href="#icon-overview"></use></svg></span><span class="dock-btn__name">Обзор</span></span>
+    </button>
+    <button class="dock-btn" type="button" data-view="wheel" title="Гончарный круг (2)">
+      <span class="dock-btn__num">02</span>
+      <span class="dock-btn__row"><span class="dock-btn__icon" aria-hidden="true"><svg class="icon"><use href="#icon-wheel"></use></svg></span><span class="dock-btn__name">Круг</span></span>
+    </button>
+    <button class="dock-btn" type="button" data-view="kiln" title="Горн (3)">
+      <span class="dock-btn__num">03</span>
+      <span class="dock-btn__row"><span class="dock-btn__icon" aria-hidden="true"><svg class="icon"><use href="#icon-kiln"></use></svg></span><span class="dock-btn__name">Горн</span></span>
+    </button>
+    <button class="dock-btn" type="button" data-view="glaze" title="Стол с глазурью (4)">
+      <span class="dock-btn__num">04</span>
+      <span class="dock-btn__row"><span class="dock-btn__icon" aria-hidden="true"><svg class="icon"><use href="#icon-glaze"></use></svg></span><span class="dock-btn__name">Глазурь</span></span>
+    </button>
+    <button class="dock-btn" type="button" data-view="shelves" title="Лавка готовой посуды (5)">
+      <span class="dock-btn__num">05</span>
+      <span class="dock-btn__row"><span class="dock-btn__icon" aria-hidden="true"><svg class="icon"><use href="#icon-shelf"></use></svg></span><span class="dock-btn__name">Лавка</span></span>
+    </button>
+  </nav>
+  <p id="controls-hint" class="controls-hint"><span>Тяните — вращение</span><i aria-hidden="true">·</i><span>Колесо — масштаб</span><i aria-hidden="true">·</i><span>Клик — подробнее</span></p>
+
+  <!-- ======================================================================
+       Карточка смены (справа внизу); прячется при открытом инспекторе/журнале
+       ====================================================================== -->
+  <aside id="shift-card" class="shift" aria-label="Сводка смены № 34">
+    <span class="ornament-corners" aria-hidden="true"></span>
+    <header class="shift__head">
+      <div class="shift__heading">
+        <p class="eyebrow">Тихий круг · Зарядье</p>
+        <h2 class="shift__title">Смена № 34</h2>
+        <p class="shift__date">21 октября 1896 · 19:40</p>
+      </div>
+      <svg class="shift__stamp" viewBox="0 0 84 84" aria-hidden="true" focusable="false">
+        <defs><path id="stamp-arc" d="M42 9.5a32.5 32.5 0 1 1 0 65 32.5 32.5 0 0 1 0-65"/></defs>
+        <circle cx="42" cy="42" r="40" fill="none" stroke="currentColor" stroke-width=".8" opacity=".5"/>
+        <circle cx="42" cy="42" r="27.2" fill="none" stroke="currentColor" stroke-width=".8" opacity=".8"/>
+        <circle cx="42" cy="42" r="25.6" fill="none" stroke="currentColor" stroke-width=".6" stroke-dasharray="1 3.2" opacity=".55"/>
+        <text class="shift__stamp-text" font-size="6.9" letter-spacing="1.32" fill="currentColor"><textPath href="#stamp-arc" startOffset="0">ТИХИЙ КРУГ · СМЕНА № 34 · ЗАРЯДЬЕ ·</textPath></text>
+        <path d="M37.4 32.2h9.2" stroke="currentColor" stroke-width=".8" opacity=".55"/>
+        <text class="shift__stamp-num" x="42" y="47.2" text-anchor="middle" font-size="19.5" fill="currentColor">34</text>
+        <path d="M42 51.4 43.4 53l-1.4 1.6L40.6 53 42 51.4Z" fill="currentColor" opacity=".7"/>
+      </svg>
+    </header>
+
+    <ul class="shift__stats">
+      <li class="shift__row">
+        <span class="shift__key"><svg class="icon" aria-hidden="true"><use href="#icon-gas"></use></svg>Газ</span>
+        <span class="shift__leader" aria-hidden="true"></span>
+        <span class="shift__val" id="stat-gas">3 рожка горят</span>
+      </li>
+      <li class="shift__row">
+        <span class="shift__key"><svg class="icon" aria-hidden="true"><use href="#icon-flame"></use></svg>Горн</span>
+        <span class="shift__leader" aria-hidden="true"></span>
+        <span class="shift__val" id="stat-kiln">остывает · 24 °C</span>
+      </li>
+      <li class="shift__row">
+        <span class="shift__key"><svg class="icon" aria-hidden="true"><use href="#icon-wheel"></use></svg>Круг</span>
+        <span class="shift__leader" aria-hidden="true"></span>
+        <span class="shift__val" id="stat-wheel">остановлен</span>
+      </li>
+      <li class="shift__row">
+        <span class="shift__key"><svg class="icon" aria-hidden="true"><use href="#icon-shelf"></use></svg>На полке</span>
+        <span class="shift__leader" aria-hidden="true"></span>
+        <span class="shift__val" id="stat-shelf">24 изделия</span>
+      </li>
+    </ul>
+
+    <footer class="shift__foot">
+      <p class="shift__phrase">За окном — дождь, в мастерской — тепло.</p>
+      <p class="shift__note"><span>Записано в книгу смены</span><i aria-hidden="true"></i><span>Л. 34</span></p>
+    </footer>
+  </aside>
+
+  <!-- ======================================================================
+       Инспектор предмета (справа). Изначально hidden; JS снимает hidden
+       и добавляет .is-open. Тексты и метаданные заполняет JS.
+       ====================================================================== -->
+  <aside id="inspector" class="panel inspector" aria-labelledby="inspector-title" hidden>
+    <header class="panel__top">
+      <div class="inspector__id">
+        <div id="inspector-icon" class="inspector__icon" aria-hidden="true"><svg class="icon"><use href="#icon-wheel"></use></svg></div>
+        <div class="inspector__tags">
+          <span id="inspector-index" class="inspector__index">01</span>
+          <span class="inspector__sep" aria-hidden="true"></span>
+          <span id="inspector-eyebrow" class="inspector__eyebrow">Ремесло</span>
+        </div>
+      </div>
+      <button id="inspector-close" class="panel__close" type="button" aria-label="Закрыть карточку предмета" title="Закрыть (Esc)">
+        <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+      </button>
+    </header>
+
+    <h2 id="inspector-title" class="inspector__title">Гончарный круг</h2>
+    <p id="inspector-lead" class="inspector__lead">Глина слушается того, кто слушает её.</p>
+
+    <div id="inspector-status" class="status" data-tone="idle">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="inspector-status-text">Круг остановлен</span>
+    </div>
+    <div id="inspector-progress" role="progressbar" aria-label="Ход работы" aria-valuemin="0" aria-valuemax="100" hidden><div id="inspector-progress-fill"></div></div>
+
+    <p id="inspector-body" class="inspector__body">Тяжёлый дубовый круг с гранитным маховиком. Мастер садится верхом на табурет, отталкивает маховик ногой и двумя движениями ладоней поднимает из бесформенного кома стенки сосуда. Вчерашние горшки уже сохнут на стеллаже, а сегодняшний ещё помнит тепло рук.</p>
+
+    <dl id="inspector-meta" class="meta"></dl>
+
+    <button id="inspector-action" class="cta" type="button">
+      <span class="cta__ico" aria-hidden="true"><svg class="icon"><use href="#icon-play"></use></svg></span>
+      <span id="inspector-action-label" class="cta__label">Запустить круг</span>
+      <span id="inspector-action-hint" class="cta__hint">Пробел</span>
+    </button>
+
+    <p id="inspector-footnote" class="inspector__footnote">Осмотрено в смене № 34 · 21 октября 1896</p>
+
+    <footer class="panel__foot" aria-hidden="true">
+      <span class="panel__foot-line"></span>
+      <span class="panel__foot-mark"></span>
+      <span>Опись мастерской · лист I</span>
+      <span class="panel__foot-mark"></span>
+      <span class="panel__foot-line"></span>
+    </footer>
+  </aside>
+
+  <!-- ======================================================================
+       Журнал смены (справа, выдвижная). Изначально hidden; JS добавляет .is-open.
+       ====================================================================== -->
+  <aside id="journal-panel" class="panel journal" aria-labelledby="journal-title" hidden>
+    <header class="panel__top">
+      <div class="journal__heading">
+        <p class="eyebrow">Книга записей</p>
+        <h2 id="journal-title" class="journal__title">Журнал смены</h2>
+        <p class="journal__sub">21 октября 1896 · Тихий круг</p>
+      </div>
+      <button id="journal-close" class="panel__close" type="button" aria-label="Закрыть журнал смены" title="Закрыть (Esc)">
+        <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+      </button>
+    </header>
+    <div class="journal__rule" aria-hidden="true"><span></span><i></i><span></span></div>
+    <ol id="journal-list" class="journal__list" aria-live="polite"></ol>
+    <footer class="journal__foot">
+      <p class="journal__note">Записи ведутся от руки. Чернила — железные.</p>
+      <div class="journal__stamp" aria-hidden="true">
+        <span>Тихий круг</span>
+        <strong>Смена № 34</strong>
+        <span>Записано · 1896</span>
+      </div>
+    </footer>
+  </aside>
+
+  <!-- Тосты: JS добавляет .toast[data-tone] внутрь -->
+  <div id="toast-region" class="toasts" role="status" aria-live="polite"></div>
+
+  <!-- ======================================================================
+       Памятка гостю (модальное окно). Изначально hidden; JS добавляет .is-open.
+       Закрытие: кнопки [data-close-help], крестик и клик по .modal__backdrop.
+       ====================================================================== -->
+  <div id="help-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="help-title" aria-describedby="help-lead" hidden>
+    <div class="modal__backdrop" data-close-help aria-hidden="true"></div>
+    <div class="modal__dialog" role="document">
+      <span class="ornament-corners modal__corners" aria-hidden="true"></span>
+      <button class="panel__close modal__close" type="button" data-close-help aria-label="Закрыть памятку" title="Закрыть (Esc)">
+        <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+      </button>
+      <div class="help__spread">
+        <span class="help__spine" aria-hidden="true"></span>
+        <div class="help__leaf help__leaf--left">
+          <p class="eyebrow">Памятка гостю · лист I</p>
+          <h2 id="help-title" class="help__title">Как осмотреть мастерскую</h2>
+          <p id="help-lead" class="help__lead">Мастерская живёт в собственном неторопливом ритме. Прикоснитесь к ней так, как вам удобно: всё здесь отзывается на движение и внимание.</p>
+          <ul class="help__controls">
+            <li class="help-ctl">
+              <span class="help-ctl__ico" aria-hidden="true"><svg class="icon"><use href="#icon-drag"></use></svg></span>
+              <span class="help-ctl__text"><strong>Оглядеться</strong><span>Тяните мышью или пальцем — миниатюра повернётся</span></span>
+              <span class="help-ctl__keys"><span class="tag">мышь</span></span>
+            </li>
+            <li class="help-ctl">
+              <span class="help-ctl__ico" aria-hidden="true"><svg class="icon"><use href="#icon-zoom"></use></svg></span>
+              <span class="help-ctl__text"><strong>Приблизиться</strong><span>Колесо мыши или щипок двумя пальцами</span></span>
+              <span class="help-ctl__keys"><span class="tag">колесо</span></span>
+            </li>
+            <li class="help-ctl">
+              <span class="help-ctl__ico" aria-hidden="true"><svg class="icon"><use href="#icon-pointer"></use></svg></span>
+              <span class="help-ctl__text"><strong>Открыть карточку</strong><span>Клик по предмету или золотой метке</span></span>
+              <span class="help-ctl__keys"><span class="tag">клик</span></span>
+            </li>
+            <li class="help-ctl">
+              <span class="help-ctl__ico" aria-hidden="true"><svg class="icon"><use href="#icon-overview"></use></svg></span>
+              <span class="help-ctl__text"><strong>Сменить ракурс</strong><span>Пять видов мастерской</span></span>
+              <span class="help-ctl__keys"><kbd class="kbd">1</kbd><span class="kbd-sep" aria-hidden="true">–</span><kbd class="kbd">5</kbd></span>
+            </li>
+            <li class="help-ctl">
+              <span class="help-ctl__ico" aria-hidden="true"><svg class="icon"><use href="#icon-gas"></use></svg></span>
+              <span class="help-ctl__text"><strong>Газовые рожки</strong><span>Зажечь или притушить свет</span></span>
+              <span class="help-ctl__keys"><kbd class="kbd">G</kbd></span>
+            </li>
+            <li class="help-ctl">
+              <span class="help-ctl__ico" aria-hidden="true"><svg class="icon"><use href="#icon-markers"></use></svg></span>
+              <span class="help-ctl__text"><strong>Метки</strong><span>Показать или скрыть золотые метки</span></span>
+              <span class="help-ctl__keys"><kbd class="kbd">M</kbd></span>
+            </li>
+            <li class="help-ctl">
+              <span class="help-ctl__ico" aria-hidden="true"><svg class="icon"><use href="#icon-key"></use></svg></span>
+              <span class="help-ctl__text"><strong>Закрыть</strong><span>Карточку, журнал или эту памятку</span></span>
+              <span class="help-ctl__keys"><kbd class="kbd">Esc</kbd></span>
+            </li>
+          </ul>
+        </div>
+        <div class="help__leaf help__leaf--right">
+          <p class="eyebrow">Пять опытов</p>
+          <h3 class="help__try-title">Что попробовать</h3>
+          <ol class="help__try">
+            <li class="help-try">
+              <span class="help-try__num" aria-hidden="true">01</span>
+              <span class="help-try__text"><strong>Запустить круг</strong><span>Откройте карточку круга и нажмите «Запустить круг» — глина начнёт подниматься.</span></span>
+            </li>
+            <li class="help-try">
+              <span class="help-try__num" aria-hidden="true">02</span>
+              <span class="help-try__text"><strong>Разжечь горн и следить за пирометром</strong><span>В карточке печи растопите огонь до жара и не отводите глаз от стрелки.</span></span>
+            </li>
+            <li class="help-try">
+              <span class="help-try__num" aria-hidden="true">03</span>
+              <span class="help-try__text"><strong>Размешать глазурь</strong><span>Загляните в бирюзовую ёмкость на столе и проведите по ней деревянной лопаткой.</span></span>
+            </li>
+            <li class="help-try">
+              <span class="help-try__num" aria-hidden="true">04</span>
+              <span class="help-try__text"><strong>Взять блок глины</strong><span>На паллете у входа лежат тяжёлые блоки сырой глины — хватит на три горшка.</span></span>
+            </li>
+            <li class="help-try">
+              <span class="help-try__num" aria-hidden="true">05</span>
+              <span class="help-try__text"><strong>Погладить кота</strong><span>Кот-смотритель дремлет в корзине у горна. Он не против, чтобы его разбудили.</span></span>
+            </li>
+          </ol>
+          <p class="help__note">Всё создано процедурно. Работает без сети и сервера.</p>
+          <button id="help-close" class="cta cta--help" type="button" data-close-help>
+            <span class="cta__ico" aria-hidden="true"><svg class="icon"><use href="#icon-arrow"></use></svg></span>
+            <span class="cta__label">Вернуться в мастерскую</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       Стартовый оверлей загрузки. JS обновляет #loader-status и заполнение
+       #loader-bar, затем добавляет #loading.is-done.
+       ====================================================================== -->
+  <div id="loading" class="loader" role="status" aria-live="polite" aria-label="Загрузка мастерской">
+    <span class="ornament-corners loader__corners" aria-hidden="true"></span>
+    <div class="loader__embers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="loader__inner">
+      <div class="loader__sigil" aria-hidden="true">
+        <svg viewBox="0 0 96 96" focusable="false">
+          <circle cx="48" cy="48" r="45.5" fill="none" stroke="currentColor" stroke-width=".8" opacity=".38"/>
+          <g class="loader__orbit">
+            <circle cx="48" cy="48" r="40" fill="none" stroke="currentColor" stroke-width=".9" stroke-dasharray="1.5 5.6" opacity=".75"/>
+            <circle cx="88" cy="48" r="1.8" fill="currentColor" stroke="none"/>
+          </g>
+          <circle cx="48" cy="48" r="31" fill="none" stroke="currentColor" stroke-width=".7" opacity=".2"/>
+          <ellipse cx="48" cy="39.6" rx="19" ry="5.6" fill="none" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M40.4 38.9c-3.4-2.4-4.3-6.4-1.8-9.3 1-1.2 1.6-2.5 1.8-4.2M55.6 38.9c3.4-2.4 4.3-6.4 1.8-9.3-1-1.2-1.6-2.5-1.8-4.2" fill="none" stroke="currentColor" stroke-width="1.3"/>
+          <ellipse cx="48" cy="25.2" rx="6.7" ry="2.2" fill="none" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M42.6 44.8 39.8 64.8h16.4l-2.8-20M36.4 65h23.2M38.6 71.4c6.2 2.5 12.6 2.5 18.8 0" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M22.4 46.4c-1.8 4.2-1.8 8.8 0 13M73.6 46.4c1.8 4.2 1.8 8.8 0 13" fill="none" stroke="currentColor" stroke-width="1" opacity=".5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <p class="loader__eyebrow">Москва · Зарядье · 1896</p>
+      <p class="loader__title">Тихий <em>круг</em></p>
+      <p class="loader__sub">Гончарная мастерская · 1896</p>
+      <div class="loader__rule" aria-hidden="true"><i></i></div>
+      <p class="loader__status" id="loader-status">Растапливаем газовые рожки…</p>
+      <div class="loader__bar-wrap">
+        <div id="loader-bar" class="loader__bar" role="progressbar" aria-label="Загрузка мастерской" aria-valuemin="0" aria-valuemax="100"><span class="loader__bar-fill"></span></div>
+      </div>
+      <p class="loader__foot">Москва · Зарядье</p>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="noscript" role="alert">
+      <div class="noscript__card">
+        <p class="eyebrow">Тихий круг · Зарядье · 1896</p>
+        <h2>Мастерская ждёт света</h2>
+        <p>Для осмотра интерактивной миниатюры нужен JavaScript и поддержка WebGL. Включите их в браузере и обновите страницу.</p>
+        <p class="noscript__alt">Без скриптов доступен только этот текст: глиняные горшки, горн и кот-смотритель остаются за закрытой дверью.</p>
+      </div>
+    </div>
+  </noscript>
+
+  <script src="./dist/miniPottering.bundle.js" defer></script>
+</body>
+</html>

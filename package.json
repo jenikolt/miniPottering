@@ -1,0 +1,29 @@
+{
+  "name": "minipottering",
+  "version": "1.0.0",
+  "description": "miniPottering — интерактивная Three.js-миниатюра гончарной мастерской конца XIX века",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "qa": "node tools/qa.mjs",
+    "qa:file": "node tools/qa.mjs --file",
+    "qa:standalone": "node tools/qa.mjs --standalone"
+  },
+  "keywords": [
+    "threejs",
+    "pottery",
+    "diorama",
+    "webgl",
+    "19th-century",
+    "offline"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "playwright-core": "^1.49.0",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
